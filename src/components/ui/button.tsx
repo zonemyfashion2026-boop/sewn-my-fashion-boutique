@@ -16,12 +16,20 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        luxe: "bg-gold-gradient text-primary-foreground uppercase tracking-[0.2em] text-xs font-medium shadow-gold hover:brightness-110 hover:-translate-y-0.5 transition-all duration-300",
+        luxeOutline:
+          "border border-primary/60 text-primary uppercase tracking-[0.2em] text-xs font-medium hover:bg-primary hover:text-primary-foreground transition-all duration-300",
+        emerald:
+          "bg-secondary text-secondary-foreground border border-emerald/60 uppercase tracking-[0.2em] text-xs font-medium hover:bg-emerald transition-all duration-300",
+        whatsapp:
+          "bg-whatsapp text-whatsapp-foreground uppercase tracking-[0.15em] text-xs font-semibold shadow-whatsapp hover:brightness-110 hover:-translate-y-0.5 transition-all duration-300",
       },
       size: {
         default: "h-9 px-4 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-10 rounded-md px-8",
         icon: "h-9 w-9",
+        xl: "h-12 px-8 rounded-sm",
       },
     },
     defaultVariants: {
