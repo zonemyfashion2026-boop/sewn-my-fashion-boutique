@@ -37,7 +37,7 @@ function CartPage() {
   const productById = new Map(products.map((p) => [p.id, p]));
 
   async function proceed() {
-    if (!items.length) return toast.error("Your bag is empty");
+    if (!items.length) return void toast.error("Your bag is empty");
     setChecking(true);
     try {
       const fresh = await queryClient.fetchQuery({ ...productsQuery, staleTime: 0 });

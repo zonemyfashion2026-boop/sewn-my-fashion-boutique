@@ -91,11 +91,11 @@ function ProductPage() {
 
   function handleAdd() {
     const item = lineItem();
-    if (!item) return toast.error("Please select a size");
-    if (sizeStock <= 0) return toast.error(`Size ${item.size} is out of stock`);
+    if (!item) return void toast.error("Please select a size");
+    if (sizeStock <= 0) return void toast.error(`Size ${item.size} is out of stock`);
     const before = inBag;
     const now = addItem(item, sizeStock);
-    if (now === before) return toast.error(`You already have all ${sizeStock} available in size ${item.size}`);
+    if (now === before) return void toast.error(`You already have all ${sizeStock} available in size ${item.size}`);
     toast.success(`${product!.name} (${item.size}) added to your bag`, {
       description: now - before < item.quantity ? `Only ${sizeStock} available — your bag now has ${now}.` : `Quantity in bag: ${now}`,
     });
@@ -104,12 +104,12 @@ function ProductPage() {
 
   async function handleWhatsApp() {
     const item = lineItem();
-    if (!item) return toast.error("Please select a size");
+    if (!item) return void toast.error("Please select a size");
     const fresh = await queryClient.fetchQuery({ ...productsQuery, staleTime: 0 });
     const issues = validateCart([item], fresh);
-    if (issues.length) return toast.error(`${item.name} (${item.size}) ${issues[0]!.message}`);
+    if (issues.length) return void toast.error(`${item.name} (${item.size}) ${issues[0]!.message}`);
     const url = buildWhatsAppUrl(settings.whatsappNumber, buildOrderMessage([item], settings.brandName));
-    if (!url) return toast.error("WhatsApp ordering isn't set up yet. Please try again later.");
+    if (!url) return void toast.error("WhatsApp ordering isn't set up yet. Please try again later.");
     window.open(url, "_blank", "noopener,noreferrer");
     toast("WhatsApp is opening", { description: "Press Send in WhatsApp to share your order. We'll reply to confirm availability and delivery." });
   }
