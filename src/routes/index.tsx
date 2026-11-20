@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, Gem, Ruler, Truck } from "lucide-react";
-import heroImg from "@/assets/hero-model.jpg";
+import monogram from "@/assets/monogram.jpg";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/site/section-heading";
 import { ProductGrid } from "@/components/site/product-card";
@@ -43,13 +43,14 @@ function HomePage() {
     <>
       {/* Hero */}
       <section className="relative isolate -mt-px overflow-hidden">
-        <div className="absolute inset-0 -z-10">
-          <img
-            src={heroImg}
-            alt="Model wearing an emerald top and high-waist jeans"
-            className="animate-slow-zoom h-full w-full object-cover object-[70%_20%] md:object-[center_20%]"
-            fetchPriority="high"
-          />
+        <div className="absolute inset-0 -z-10 overflow-hidden bg-background" aria-hidden>
+          <div className="absolute -left-32 top-10 h-[28rem] w-[28rem] rounded-full bg-emerald/30 blur-3xl animate-pulse" />
+          <div className="absolute -right-24 bottom-0 h-[32rem] w-[32rem] rounded-full bg-gold/20 blur-3xl animate-pulse [animation-delay:1.2s]" />
+          <div className="absolute right-[8%] top-1/2 hidden h-[26rem] w-[26rem] -translate-y-1/2 items-center justify-center md:flex">
+            <div className="absolute inset-0 rounded-full border border-gold/40 animate-[spin_40s_linear_infinite]" />
+            <div className="absolute inset-8 rounded-full border border-dashed border-gold/30 animate-[spin_60s_linear_infinite_reverse]" />
+            <img src={monogram} alt="" className="h-40 w-40 object-contain mix-blend-lighten animate-fade-up" />
+          </div>
           <div className="absolute inset-0 bg-hero-fade" />
         </div>
         <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-7xl items-end px-5 pb-14 pt-40 sm:px-6 md:min-h-[min(88vh,820px)] md:items-center md:pb-20">
@@ -119,7 +120,7 @@ function HomePage() {
                 <div className="absolute inset-0 bg-card-fade" />
                 <div className="absolute inset-3 border border-primary/0 transition-colors duration-500 group-hover:border-primary/50" />
                 <div className="absolute inset-x-0 bottom-0 p-6 text-center">
-                  <p className="eyebrow">{count > 0 ? `${count} style${count === 1 ? "" : "s"}` : "Coming soon"}</p>
+                  <p className="eyebrow">{count > 0 ? `${count} style${count === 1 ? "" : "s"}` : "Explore"}</p>
                   <h3 className="mt-2 text-3xl tracking-[0.2em] text-foreground">{c.label.toUpperCase()}</h3>
                   <p className="mt-2 font-serif text-base italic text-foreground/75">{c.blurb}</p>
                   <span className="mt-5 inline-flex h-11 items-center gap-2 border border-primary/70 px-6 text-[0.65rem] font-medium uppercase tracking-[0.25em] text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground">

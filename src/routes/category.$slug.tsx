@@ -71,7 +71,7 @@ function CategoryPage() {
           <ProductGrid products={list} />
         ) : (
           <EmptyState
-            title={`${category.title} is coming soon`}
+            title={`${category.title}`}
             description={`We're adding new ${category.label.toLowerCase()} styles. Explore our other collections in the meantime.`}
             action={
               <Button asChild variant="luxeOutline" size="xl">

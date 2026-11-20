@@ -52,7 +52,7 @@ function ProductsPage() {
               {list.length ? (
                 <ProductGrid products={list} />
               ) : (
-                <EmptyState title={`${c.title} is coming soon`} description={`New ${c.label.toLowerCase()} styles are being added. Check back shortly or message us on WhatsApp for the latest arrivals.`} />
+                <EmptyState title={`${c.title}`} description={`New ${c.label.toLowerCase()} styles are being added. Check back shortly or message us on WhatsApp for the latest arrivals.`} />
               )}
             </div>
           </section>

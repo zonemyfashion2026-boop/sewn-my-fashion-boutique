@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import monogram from "@/assets/monogram.jpg.asset.json";
+import monogram from "@/assets/monogram.jpg";
 import { cn } from "@/lib/utils";
 
 export function BrandWordmark({ className }: { className?: string }) {
@@ -14,7 +14,7 @@ export function BrandLockup({ logoUrl, compact = false }: { logoUrl?: string | n
   return (
     <Link to="/" className="group flex items-center gap-2.5 sm:gap-3" aria-label="Zone My Fashion — home">
       <img
-        src={logoUrl || monogram.url}
+        src={logoUrl || monogram}
         alt=""
         width={160}
         height={152}

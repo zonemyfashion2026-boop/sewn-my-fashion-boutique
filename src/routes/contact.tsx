@@ -25,7 +25,7 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Item({ icon, label, value, href }: { icon: ReactNode; label: string; value: string; href?: string }) {
-  const body = value || <span className="italic text-muted-foreground">Coming soon</span>;
+  const body = value || <span className="italic text-muted-foreground">—</span>;
   return (
     <div className="flex gap-4 rounded-sm border border-border bg-card p-5">
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-primary/40 text-primary">{icon}</div>
