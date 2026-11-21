@@ -37,6 +37,11 @@ export const settingsInputSchema = z.object({
   mapsEmbedUrl: text(1200),
   instagramUrl: text(300),
   facebookUrl: text(300),
+  logoUrl: z.string().url().startsWith("https://").nullable().default(null),
+  otherLinks: z
+    .array(z.object({ label: z.string().trim().min(1).max(40), url: z.string().trim().url().max(300) }))
+    .max(10)
+    .default([]),
   about: z.object({
     companyName: text(120),
     intro: text(2000),
@@ -48,3 +53,16 @@ export const settingsInputSchema = z.object({
 });
 
 export type SettingsInput = z.infer<typeof settingsInputSchema>;
+
+export const imageUploadSchema = z.object({
+  fileName: z.string().trim().min(1).max(200),
+  /** Base64 file content without the data: prefix. ~4 MB limit after compression. */
+  base64: z.string().min(1).max(6_000_000),
+  folder: z.enum(["products", "branding"]).default("products"),
+  extension: z.enum(["webp", "jpg", "png"]).default("webp"),
+});
+
+export const stockUpdateSchema = z.object({
+  id: z.string().min(1).max(64),
+  sizes: z.array(sizeSchema).min(1).max(30),
+});

@@ -1,5 +1,4 @@
 import { useSession } from "@tanstack/react-start/server";
-import { createHash, timingSafeEqual } from "node:crypto";
 
 type AdminSession = { admin?: boolean };
 
@@ -14,11 +13,16 @@ function sessionConfig() {
   };
 }
 
-/** Timing-safe comparison of the typed password with the expected one. */
-export function passwordMatches(input: string, expected: string): boolean {
-  const a = createHash("sha256").update(input, "utf8").digest();
-  const b = createHash("sha256").update(expected, "utf8").digest();
-  return timingSafeEqual(a, b);
+async function sha256(text: string): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+}
+
+/** Constant-time comparison of the typed password with the expected one (Web Crypto, works on Workers). */
+export async function passwordMatches(input: string, expected: string): Promise<boolean> {
+  const [a, b] = await Promise.all([sha256(input), sha256(expected)]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i]! ^ b[i]!;
+  return diff === 0;
 }
 
 export async function getAdminSession() {

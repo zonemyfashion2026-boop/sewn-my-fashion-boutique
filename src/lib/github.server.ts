@@ -110,10 +110,19 @@ export async function readJson<T>(path: string): Promise<T | null> {
 
 async function putFile(path: string, base64: string, message: string, branch: string, sha: string | null) {
   const { owner, repo } = config();
-  return gh(`/repos/${owner}/${repo}/contents/${encodePath(path)}`, {
+  const url = `/repos/${owner}/${repo}/contents/${encodePath(path)}`;
+  const res = await gh(url, {
     method: "PUT",
     body: JSON.stringify({ message, content: base64, branch, ...(sha ? { sha } : {}) }),
   });
+  // A brand-new, empty repository has no branch yet: the first file creates it.
+  if (!sha && (res.status === 404 || res.status === 422)) {
+    const text = await res.clone().text();
+    if (/branch/i.test(text)) {
+      return gh(url, { method: "PUT", body: JSON.stringify({ message, content: base64 }) });
+    }
+  }
+  return res;
 }
 
 /** Read-modify-write of a JSON file, retrying when someone else changed it at the same moment. */

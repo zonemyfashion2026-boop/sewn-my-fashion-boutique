@@ -1,26 +1,59 @@
 import { queryOptions } from "@tanstack/react-query";
-import { DEFAULT_SETTINGS } from "./settings-defaults";
+import { getAdminProducts, getAdminStatus, getStoreProducts, getStoreSettings } from "./store.functions";
 import type { CategorySlug, Product, SiteSettings } from "./types";
 
 /**
- * Store data access. Every page reads products and settings through these queries.
- * The store database is not linked yet, so the catalogue is empty and settings fall
- * back to their defaults; linking the database only changes the two loaders below.
+ * Store data access. Products and settings live as JSON files in the store's GitHub
+ * repository and are read through server functions. The browser keeps a copy of the
+ * last product list in localStorage so the shop still shows products if a reload fails.
  */
-export const STORE_DATABASE_CONNECTED = false;
+const PRODUCTS_CACHE_KEY = "zmf-products-v1";
+
+function readCachedProducts(): Product[] | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(PRODUCTS_CACHE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) ? (parsed as Product[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedProducts(products: Product[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(products));
+  } catch {
+    // storage full or blocked — the live list still works
+  }
+}
 
 async function loadProducts(): Promise<Product[]> {
-  return [];
+  try {
+    const { products, error } = await getStoreProducts();
+    if (error) {
+      const cached = readCachedProducts();
+      if (cached) return cached;
+    } else {
+      writeCachedProducts(products);
+    }
+    return products;
+  } catch (e) {
+    const cached = readCachedProducts();
+    if (cached) return cached;
+    throw e;
+  }
 }
 
 async function loadSettings(): Promise<SiteSettings> {
-  return DEFAULT_SETTINGS;
+  return getStoreSettings();
 }
 
 export const productsQuery = queryOptions({
   queryKey: ["products"],
   queryFn: loadProducts,
-  staleTime: 30_000,
+  staleTime: 20_000,
 });
 
 export const settingsQuery = queryOptions({
@@ -33,8 +66,20 @@ export const productQuery = (id: string) =>
   queryOptions({
     queryKey: ["products", id],
     queryFn: async () => (await loadProducts()).find((p) => p.id === id && p.active) ?? null,
-    staleTime: 30_000,
+    staleTime: 20_000,
   });
+
+export const adminStatusQuery = queryOptions({
+  queryKey: ["admin", "status"],
+  queryFn: () => getAdminStatus(),
+  staleTime: 0,
+});
+
+export const adminProductsQuery = queryOptions({
+  queryKey: ["admin", "products"],
+  queryFn: () => getAdminProducts(),
+  staleTime: 0,
+});
 
 export function activeProducts(products: Product[]) {
   return products.filter((p) => p.active);
