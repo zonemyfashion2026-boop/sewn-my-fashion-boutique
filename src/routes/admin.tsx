@@ -10,8 +10,12 @@ import { Label } from "@/components/ui/label";
 import { BrandWordmark } from "@/components/site/brand";
 import { adminStatusQuery } from "@/lib/catalog";
 import { adminLogin, adminLogout } from "@/lib/store.functions";
+import { clearAdminToken, saveAdminToken } from "@/lib/admin-token";
 
 export const Route = createFileRoute("/admin")({
+  // Admin sign-in lives in browser storage, so admin pages render in the browser only.
+  ssr: false,
+  pendingComponent: AdminPending,
   loader: ({ context }) => context.queryClient.ensureQueryData(adminStatusQuery),
   head: () => ({
     meta: [
@@ -33,6 +37,14 @@ const NAV = [
   { to: "/admin/products/new", label: "Add", icon: Plus, exact: true },
   { to: "/admin/settings", label: "Settings", icon: Settings, exact: true },
 ] as const;
+
+function AdminPending() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <Loader2 className="h-6 w-6 animate-spin text-primary" />
+    </div>
+  );
+}
 
 function AdminLayout() {
   const { data: status } = useSuspenseQuery(adminStatusQuery);
@@ -71,7 +83,8 @@ function AdminTopBar() {
   const queryClient = useQueryClient();
   const router = useRouter();
   async function signOut() {
-    await logout();
+    clearAdminToken();
+    await logout().catch(() => undefined);
     queryClient.removeQueries({ queryKey: ["admin"] });
     await router.invalidate();
     toast.success("Signed out");
@@ -131,6 +144,7 @@ function AdminLogin() {
         setError(res.error);
         return;
       }
+      if (res.token) saveAdminToken(res.token);
       await queryClient.invalidateQueries({ queryKey: ["admin"] });
       await router.invalidate();
       toast.success("Welcome back");

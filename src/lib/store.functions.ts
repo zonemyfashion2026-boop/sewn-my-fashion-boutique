@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getAdminSession, isAdmin, passwordMatches, requireAdmin } from "./admin-auth.server";
+import { createAdminToken, getAdminSession, isAdmin, passwordMatches, requireAdmin } from "./admin-auth.server";
 import { deleteFile, getBranch, githubConfigured, readJson, repoRef, updateJson, uploadFile } from "./github.server";
 import { imageUploadSchema, productInputSchema, settingsInputSchema, stockUpdateSchema } from "./product-schema";
 import {
@@ -68,19 +68,27 @@ export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ password: z.string().min(1).max(200) }).parse(d))
   .handler(async ({ data }) => {
     const expected = process.env["ADMIN_PASSWORD"];
-    if (!expected) return { ok: false, error: "Admin password is not configured on the server." };
+    if (!expected) return { ok: false, error: "Admin password is not configured on the server.", token: null };
     if (!(await passwordMatches(data.password, expected))) {
       await new Promise((r) => setTimeout(r, 600));
-      return { ok: false, error: "Incorrect password." };
+      return { ok: false, error: "Incorrect password.", token: null };
     }
-    const session = await getAdminSession();
-    await session.update({ admin: true });
-    return { ok: true, error: null };
+    try {
+      const session = await getAdminSession();
+      await session.update({ admin: true });
+    } catch (e) {
+      console.error("admin cookie not set", e);
+    }
+    return { ok: true, error: null, token: await createAdminToken() };
   });
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
-  const session = await getAdminSession();
-  await session.clear();
+  try {
+    const session = await getAdminSession();
+    await session.clear();
+  } catch {
+    // cookie may be blocked; the browser token is cleared client-side
+  }
   return { ok: true };
 });
 
