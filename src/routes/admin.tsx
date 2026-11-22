@@ -114,7 +114,7 @@ function AdminTopBar() {
           <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
             <Link to="/"><Store /> <span className="hidden sm:inline">View shop</span></Link>
           </Button>
-          <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={signOut}>
+          <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={signOut} aria-label="Sign out">
             <LogOut /> <span className="hidden sm:inline">Sign out</span>
           </Button>
         </div>
