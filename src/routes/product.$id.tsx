@@ -223,7 +223,8 @@ function ProductPage() {
             </Button>
             <BookNowButton
               product={product}
-              size="xl"
+              size={size}
+              buttonSize="xl"
               disabled={totalStock(product) <= 0}
               className="sm:col-span-2"
               onBooked={() => navigate({ to: "/products" })}

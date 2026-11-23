@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { CategoryArt } from "@/components/site/category-art";
 import { Menu, ShoppingBag, ShieldCheck, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -80,7 +81,7 @@ export function SiteHeader({ logoUrl }: { logoUrl: string | null }) {
                   onClick={() => setOpen(false)}
                   className="group relative aspect-[3/4] overflow-hidden rounded-sm border border-border"
                 >
-                  <img src={c.image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                  <CategoryArt category={c} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                   <span className="absolute inset-0 bg-card-fade" />
                   <span className="absolute inset-x-0 bottom-2 text-center font-display text-[0.7rem] tracking-[0.15em] text-foreground">
                     {c.label}

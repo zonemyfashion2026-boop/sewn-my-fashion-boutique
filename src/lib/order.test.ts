@@ -39,6 +39,16 @@ describe("order rules", () => {
     );
     expect(buildBookingMessage({ name: "Premium Top", modelNumber: "", code: "TP001" })).toContain("Model No: TP001.");
   });
+  it("Book Now message includes the customer's contact number and address", () => {
+    const msg = buildBookingMessage(
+      { name: "Premium Jeans", modelNumber: "JM-01", code: "JN001", price: 999 },
+      { name: "Priya", phone: "98765 43210", address: "12 Gandhi Street, Chennai 600001", size: "M" },
+    );
+    expect(msg).toContain("Contact number: 98765 43210");
+    expect(msg).toContain("Delivery address: 12 Gandhi Street, Chennai 600001");
+    expect(msg).toContain("Size: M");
+    expect(msg).toContain("Price: ₹999");
+  });
   it("sends Book Now to WhatsApp number 9600988123 with the India code", () => {
     expect(buildWhatsAppUrl("9600988123", "Hi")).toBe("https://wa.me/919600988123?text=Hi");
     expect(buildWhatsAppUrl("919600988123", "Hi")).toBe("https://wa.me/919600988123?text=Hi");

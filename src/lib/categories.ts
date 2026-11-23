@@ -1,6 +1,5 @@
 import comboImg from "@/assets/category-combo.jpg";
 import jeansImg from "@/assets/category-jeans.jpg";
-import topsImg from "@/assets/category-tops.jpg";
 import type { CategorySlug } from "./types";
 
 export interface CategoryInfo {
@@ -8,7 +7,8 @@ export interface CategoryInfo {
   label: string;
   title: string;
   blurb: string;
-  image: string;
+  /** Picture for the category, or null to show the brand monogram effect instead. */
+  image: string | null;
 }
 
 /** The store has exactly three categories. */
@@ -32,7 +32,7 @@ export const CATEGORIES: CategoryInfo[] = [
     label: "Tops",
     title: "Tops Collection",
     blurb: "Graceful tops for every mood and moment.",
-    image: topsImg,
+    image: null,
   },
 ];
 

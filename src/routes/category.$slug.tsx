@@ -41,7 +41,7 @@ function CategoryPage() {
   return (
     <>
       <section className="relative isolate overflow-hidden">
-        <img src={category.image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[center_30%] opacity-60" />
+        {category.image && <img src={category.image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[center_30%] opacity-60" />}
         <div className="absolute inset-0 -z-10 bg-hero-fade" />
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-28">
           <Link to="/products" className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.2em] text-muted-foreground hover:text-primary">

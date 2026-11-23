@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/site/section-heading";
 import { ProductGrid } from "@/components/site/product-card";
 import { EmptyState } from "@/components/site/empty-state";
+import { CategoryArt } from "@/components/site/category-art";
 import { InstagramSection } from "@/components/site/instagram-section";
 import { WhatsAppIcon } from "@/components/site/icons";
 import { CATEGORIES } from "@/lib/categories";
@@ -112,7 +113,7 @@ function HomePage() {
                 className="animate-fade-up group relative block aspect-[4/5] overflow-hidden rounded-sm border border-border shadow-card sm:aspect-[3/4]"
                 style={{ animationDelay: `${i * 120}ms` }}
               >
-                <img src={c.image} alt={`${c.title}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+                <CategoryArt category={c} alt={c.title} className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-card-fade" />
                 <div className="absolute inset-3 border border-primary/0 transition-colors duration-500 group-hover:border-primary/50" />
                 <div className="absolute inset-x-0 bottom-0 p-6 text-center">

@@ -109,10 +109,34 @@ export function buildEnquiryMessage(brandName: string): string {
   return `Hello ${brandName}! I would like to know more about your collection.`;
 }
 
-/** The Book Now enquiry, e.g. "Hello, I'm interested in Blue Jeans, Model No: JM-01. I would like to book/order this product." */
-export function buildBookingMessage(product: { name: string; modelNumber: string; code: string }): string {
+export interface BookingDetails {
+  name?: string;
+  phone: string;
+  address: string;
+  size?: string | null;
+}
+
+/**
+ * The Book Now message sent to the store's WhatsApp, e.g.
+ * "Hello, I'm interested in Blue Jeans, Model No: JM-01. I would like to book/order this product."
+ * followed by the customer's contact number and delivery address when given.
+ */
+export function buildBookingMessage(
+  product: { name: string; modelNumber: string; code: string; price?: number },
+  details?: BookingDetails,
+): string {
   const model = product.modelNumber.trim() || product.code;
-  return `Hello, I'm interested in ${product.name}, Model No: ${model}. I would like to book/order this product.`;
+  const intro = `Hello, I'm interested in ${product.name}, Model No: ${model}. I would like to book/order this product.`;
+  if (!details) return intro;
+  const lines = [intro, "", "BOOKING DETAILS:"];
+  lines.push(`Product: ${product.name}`);
+  lines.push(`Product ID: ${product.code}`);
+  if (details.size) lines.push(`Size: ${details.size}`);
+  if (typeof product.price === "number") lines.push(`Price: ${formatINR(product.price)}`);
+  if (details.name?.trim()) lines.push(`Name: ${details.name.trim()}`);
+  lines.push(`Contact number: ${details.phone.trim()}`);
+  lines.push(`Delivery address: ${details.address.trim()}`);
+  return lines.join("\n");
 }
 
 /**
