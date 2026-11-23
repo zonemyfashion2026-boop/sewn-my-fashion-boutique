@@ -29,7 +29,12 @@ async function readProducts(fresh = false): Promise<Product[]> {
 
 function mergeSettings(saved: Partial<SiteSettings> | null): SiteSettings {
   if (!saved) return DEFAULT_SETTINGS;
-  return { ...DEFAULT_SETTINGS, ...saved, about: { ...DEFAULT_SETTINGS.about, ...(saved.about ?? {}) } };
+  return {
+    ...DEFAULT_SETTINGS,
+    ...saved,
+    whatsappNumber: saved.whatsappNumber?.trim() || DEFAULT_SETTINGS.whatsappNumber,
+    about: { ...DEFAULT_SETTINGS.about, ...(saved.about ?? {}) },
+  };
 }
 
 /* ---------------- public ---------------- */
@@ -37,12 +42,42 @@ function mergeSettings(saved: Partial<SiteSettings> | null): SiteSettings {
 export const getStoreProducts = createServerFn({ method: "GET" }).handler(async () => {
   try {
     const all = await readProducts();
-    return { products: all.filter((p) => p.active), error: null as string | null };
+    return { products: all.filter((p) => p.active && !p.booked), error: null as string | null };
   } catch (e) {
     console.error("getStoreProducts failed", e);
     return { products: [] as Product[], error: "The collection couldn't be loaded right now." };
   }
 });
+
+/**
+ * Book Now: hides the product from the shop straight away (the owner chose "hide on tap").
+ * The owner can make it available again from the admin product list.
+ */
+export const bookProduct = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ id: z.string().min(1).max(64) }).parse(d))
+  .handler(async ({ data }) => {
+    try {
+      const current = (await readProducts(true)).find((p) => p.id === data.id);
+      if (!current || !current.active || current.booked) return { ok: false, alreadyBooked: true };
+      let changed = false;
+      const next = await updateJson<Product[]>(
+        PRODUCTS_FILE,
+        [],
+        (list) =>
+          list.map((p) => {
+            if (p.id !== data.id || !p.active || p.booked) return p;
+            changed = true;
+            return { ...p, booked: true, bookedAt: new Date().toISOString() };
+          }),
+        `Book product ${current.code}`,
+      );
+      productCache = { at: Date.now(), data: next };
+      return { ok: changed, alreadyBooked: !changed };
+    } catch (e) {
+      console.error("bookProduct failed", e);
+      return { ok: false, alreadyBooked: false };
+    }
+  });
 
 let settingsCache: { at: number; data: SiteSettings } | null = null;
 
@@ -169,6 +204,25 @@ export const updateStock = createServerFn({ method: "POST" })
         return list.map((p) => (p.id === data.id ? { ...p, sizes: data.sizes } : p));
       },
       `Update stock`,
+    );
+    productCache = { at: Date.now(), data: next };
+    return { ok: true };
+  });
+
+export const setProductBooked = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ id: z.string().min(1).max(64), booked: z.boolean() }).parse(d))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const next = await updateJson<Product[]>(
+      PRODUCTS_FILE,
+      [],
+      (list) => {
+        if (!list.some((p) => p.id === data.id)) throw new Error("This product no longer exists.");
+        return list.map((p) =>
+          p.id === data.id ? { ...p, booked: data.booked, bookedAt: data.booked ? new Date().toISOString() : null } : p,
+        );
+      },
+      data.booked ? "Mark product booked" : "Make product available again",
     );
     productCache = { at: Date.now(), data: next };
     return { ok: true };

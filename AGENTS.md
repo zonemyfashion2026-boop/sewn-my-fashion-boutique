@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Store products and settings live as JSON in the GitHub repo and are read/written through `src/lib/store.functions.ts`; Supabase is only used for auth/roles. Why: owner wanted image hosting outside Supabase.
+- Customer-visible products must pass `isAvailable` (active and not booked); the public product list filters the same way server-side. Why: booked products must never show in the shop.

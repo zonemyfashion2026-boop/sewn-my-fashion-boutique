@@ -65,7 +65,7 @@ export const settingsQuery = queryOptions({
 export const productQuery = (id: string) =>
   queryOptions({
     queryKey: ["products", id],
-    queryFn: async () => (await loadProducts()).find((p) => p.id === id && p.active) ?? null,
+    queryFn: async () => (await loadProducts()).find((p) => p.id === id && isAvailable(p)) ?? null,
     staleTime: 20_000,
   });
 
@@ -81,8 +81,13 @@ export const adminProductsQuery = queryOptions({
   staleTime: 0,
 });
 
+/** A product customers can see and buy: switched on in the admin panel and not booked. */
+export function isAvailable(p: Product) {
+  return p.active && !p.booked;
+}
+
 export function activeProducts(products: Product[]) {
-  return products.filter((p) => p.active);
+  return products.filter(isAvailable);
 }
 
 export function productsIn(products: Product[], category: CategorySlug) {

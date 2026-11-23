@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildOrderMessage, buildWhatsAppUrl, cartTotal, clampQuantity, validateCart, type CartItem } from "./order";
+import { buildBookingMessage, buildOrderMessage, buildWhatsAppUrl, cartTotal, clampQuantity, validateCart, type CartItem } from "./order";
 import type { Product } from "./types";
 
 const jeans: CartItem = { productId: "p1", code: "JN001", name: "Premium Jeans", image: null, price: 999, size: "M", modelName: "Model A", modelNumber: "JM-01", quantity: 2 };
@@ -32,5 +32,19 @@ describe("order rules", () => {
     const issues = validateCart([jeans, top], [product("p1", [{ size: "M", stock: 1 }]), product("p2", [{ size: "L", stock: 5 }], false)]);
     expect(issues.map((i) => i.message)).toEqual(["only 1 left in stock", "is no longer available"]);
     expect(validateCart([top], [product("p2", [{ size: "L", stock: 0 }])])[0]?.message).toBe("is out of stock");
+  });
+  it("Book Now message carries the product name and model number", () => {
+    expect(buildBookingMessage({ name: "Premium Jeans", modelNumber: "JM-01", code: "JN001" })).toBe(
+      "Hello, I'm interested in Premium Jeans, Model No: JM-01. I would like to book/order this product.",
+    );
+    expect(buildBookingMessage({ name: "Premium Top", modelNumber: "", code: "TP001" })).toContain("Model No: TP001.");
+  });
+  it("sends Book Now to WhatsApp number 9600988123 with the India code", () => {
+    expect(buildWhatsAppUrl("9600988123", "Hi")).toBe("https://wa.me/919600988123?text=Hi");
+    expect(buildWhatsAppUrl("919600988123", "Hi")).toBe("https://wa.me/919600988123?text=Hi");
+  });
+  it("treats a booked product as no longer available in the cart", () => {
+    const booked = { ...product("p1", [{ size: "M", stock: 5 }]), booked: true };
+    expect(validateCart([jeans], [booked])[0]?.message).toBe("is no longer available");
   });
 });

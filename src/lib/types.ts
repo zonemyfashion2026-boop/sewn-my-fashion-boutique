@@ -20,6 +20,9 @@ export interface Product {
   sizes: ProductSize[];
   featured: boolean;
   active: boolean;
+  /** Set the moment a customer taps Book Now; booked products are hidden from the shop. */
+  booked?: boolean;
+  bookedAt?: string | null;
   createdAt: string;
 }
 

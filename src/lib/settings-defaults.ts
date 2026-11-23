@@ -2,8 +2,7 @@ import type { SiteSettings } from "./types";
 
 /**
  * Starting values shown until the owner saves real details from the admin panel.
- * Contact fields stay empty on purpose: the site hides or marks them "coming soon"
- * instead of showing invented numbers or addresses.
+ * Contact fields other than the owner's WhatsApp number stay empty until saved.
  */
 export const DEFAULT_SETTINGS: SiteSettings = {
   brandName: "Zone My Fashion",
@@ -11,7 +10,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   heroHeadline: "Style That Speaks. Fashion That Defines You.",
   heroDescription:
     "Discover your perfect style with Zone My Fashion. Explore exclusive Jeans, Tops, and Combo collections designed to make every outfit special.",
-  whatsappNumber: "",
+  whatsappNumber: "919600988123",
   phone: "",
   email: "",
   address: "",

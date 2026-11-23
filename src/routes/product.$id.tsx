@@ -1,10 +1,11 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ChevronLeft, Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { StockBadge } from "@/components/site/product-card";
+import { BookNowButton } from "@/components/site/book-now";
 import { WhatsAppIcon } from "@/components/site/icons";
 import { useCart } from "@/lib/cart";
 import { getCategory } from "@/lib/categories";
@@ -60,6 +61,7 @@ function ProductPage() {
   const { data: product } = useSuspenseQuery(productQuery(id));
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { addItem, items } = useCart();
   const [activeImage, setActiveImage] = useState(0);
   const firstInStock = product?.sizes.find((s) => s.stock > 0)?.size ?? null;
@@ -219,6 +221,13 @@ function ProductPage() {
             <Button variant="whatsapp" size="xl" onClick={handleWhatsApp} disabled={!size || sizeStock <= 0}>
               <WhatsAppIcon /> Order via WhatsApp
             </Button>
+            <BookNowButton
+              product={product}
+              size="xl"
+              disabled={totalStock(product) <= 0}
+              className="sm:col-span-2"
+              onBooked={() => navigate({ to: "/products" })}
+            />
           </div>
 
           {hasModel && (

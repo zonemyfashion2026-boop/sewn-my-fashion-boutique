@@ -50,7 +50,7 @@ export function validateCart(items: CartItem[], products: Product[]): CartIssue[
   for (const item of items) {
     const key = cartKey(item.productId, item.size);
     const product = byId.get(item.productId);
-    if (!product || !product.active) {
+    if (!product || !product.active || product.booked) {
       issues.push({ key, name: item.name, size: item.size, message: "is no longer available" });
       continue;
     }
@@ -109,9 +109,21 @@ export function buildEnquiryMessage(brandName: string): string {
   return `Hello ${brandName}! I would like to know more about your collection.`;
 }
 
-/** Digits only, as WhatsApp click-to-chat expects (country code, no + or spaces). */
+/** The Book Now enquiry, e.g. "Hello, I'm interested in Blue Jeans, Model No: JM-01. I would like to book/order this product." */
+export function buildBookingMessage(product: { name: string; modelNumber: string; code: string }): string {
+  const model = product.modelNumber.trim() || product.code;
+  return `Hello, I'm interested in ${product.name}, Model No: ${model}. I would like to book/order this product.`;
+}
+
+/**
+ * Digits only, as WhatsApp click-to-chat expects (country code, no + or spaces).
+ * A 10-digit Indian mobile number (with or without a leading 0) gets the 91 country code.
+ */
 export function normalizeWhatsAppNumber(raw: string): string {
-  return raw.replace(/\D/g, "");
+  let digits = raw.replace(/\D/g, "");
+  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  if (digits.length === 10 && /^[6-9]/.test(digits)) digits = `91${digits}`;
+  return digits;
 }
 
 export function buildWhatsAppUrl(number: string, message: string): string | null {

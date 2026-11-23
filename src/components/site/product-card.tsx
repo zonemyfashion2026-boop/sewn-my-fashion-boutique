@@ -3,6 +3,7 @@ import { ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { BookNowButton } from "@/components/site/book-now";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useCart } from "@/lib/cart";
 import { totalStock } from "@/lib/catalog";
@@ -74,14 +75,14 @@ export function ProductCard({ product }: { product: Product }) {
             </span>
           ))}
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-2 pt-1">
-          <Button asChild variant="luxeOutline" size="sm" className="h-10 px-2 text-[0.6rem]">
+        <div className="mt-auto grid grid-cols-1 gap-2 pt-4 sm:grid-cols-2">
+          <Button asChild variant="luxeOutline" size="sm" className="h-10 min-w-0 px-2 text-[0.6rem] tracking-[0.12em] sm:tracking-[0.16em]">
             <Link to="/product/$id" params={{ id: product.id }}>View Details</Link>
           </Button>
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-              <Button variant="luxe" size="sm" className="h-10 px-2 text-[0.6rem]" disabled={stock <= 0}>
-                <ShoppingBag /> {stock <= 0 ? "Sold out" : "Add to Cart"}
+              <Button variant="luxe" size="sm" className="h-10 min-w-0 gap-1.5 px-2 text-[0.6rem] tracking-[0.12em] sm:tracking-[0.16em]" disabled={stock <= 0}>
+                <ShoppingBag className="max-[359px]:hidden" /> {stock <= 0 ? "Sold out" : "Add to Cart"}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-60 border-border bg-popover" align="end">
@@ -102,6 +103,7 @@ export function ProductCard({ product }: { product: Product }) {
               </div>
             </PopoverContent>
           </Popover>
+          <BookNowButton product={product} disabled={stock <= 0} className="h-10 px-2 text-[0.6rem] tracking-[0.12em] sm:col-span-2 sm:tracking-[0.16em]" />
         </div>
       </div>
     </article>

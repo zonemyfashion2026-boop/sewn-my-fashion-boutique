@@ -55,8 +55,7 @@ function HomePage() {
         </div>
         <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-7xl items-end px-5 pb-14 pt-40 sm:px-6 md:min-h-[min(88vh,820px)] md:items-center md:pb-20">
           <div className="max-w-xl">
-            <p className="eyebrow animate-fade-up">{settings.tagline}</p>
-            <h1 className="animate-fade-up mt-5 text-4xl leading-[1.1] text-foreground [animation-delay:120ms] sm:text-6xl">
+            <h1 className="animate-fade-up text-4xl leading-[1.1] text-foreground [animation-delay:120ms] sm:text-6xl">
               {rest.length ? (
                 <>
                   {first}.<br />
@@ -66,9 +65,6 @@ function HomePage() {
                 settings.heroHeadline
               )}
             </h1>
-            <p className="animate-fade-up mt-6 max-w-md font-serif text-lg italic leading-relaxed text-foreground/80 [animation-delay:240ms] sm:text-xl">
-              {settings.heroDescription}
-            </p>
             <div className="animate-fade-up mt-9 flex flex-col gap-3 [animation-delay:360ms] sm:flex-row">
               <Button asChild variant="luxe" size="xl">
                 <a href="#collections">

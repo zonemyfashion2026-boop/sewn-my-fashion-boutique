@@ -15,7 +15,7 @@ import { adminProductsQuery, totalStock } from "@/lib/catalog";
 import { loadAdminProducts } from "@/lib/admin-loader";
 import { CATEGORIES } from "@/lib/categories";
 import { formatINR } from "@/lib/format";
-import { deleteProduct, saveProduct, updateStock } from "@/lib/store.functions";
+import { deleteProduct, saveProduct, setProductBooked, updateStock } from "@/lib/store.functions";
 import type { CategorySlug, Product, ProductSize } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +30,7 @@ function ManageProducts() {
   const queryClient = useQueryClient();
   const remove = useServerFn(deleteProduct);
   const save = useServerFn(saveProduct);
+  const setBooked = useServerFn(setProductBooked);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<CategorySlug | "all">("all");
   const [toDelete, setToDelete] = useState<Product | null>(null);
@@ -79,6 +80,19 @@ function ManageProducts() {
     }
   }
 
+  async function toggleBooked(p: Product) {
+    setBusy(p.id);
+    try {
+      await setBooked({ data: { id: p.id, booked: !p.booked } });
+      await refresh();
+      toast.success(p.booked ? `${p.name} is available in the shop again` : `${p.name} marked as booked and hidden from the shop`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't update the product");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -119,12 +133,20 @@ function ManageProducts() {
                   <p className="truncate text-sm text-foreground">{p.name}</p>
                   <p className="text-xs text-muted-foreground">{p.code} · {CATEGORIES.find((c) => c.slug === p.category)?.label} · {formatINR(p.price)}</p>
                   <p className="text-xs text-muted-foreground">{totalStock(p)} pcs · {p.active ? "Active" : "Inactive"}{p.featured ? " · Featured" : ""}</p>
+                  {p.booked && (
+                    <p className="mt-1 inline-block border border-warning/60 px-1.5 py-0.5 text-[0.6rem] uppercase tracking-[0.15em] text-warning">
+                      Booked{p.bookedAt ? ` · ${new Date(p.bookedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}` : ""} · hidden from shop
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => setStockFor(p)}><Boxes /> Stock</Button>
                 <Button variant="outline" size="sm" disabled={busy === p.id} onClick={() => toggleActive(p)}>
                   {busy === p.id ? <Loader2 className="animate-spin" /> : null}{p.active ? "Deactivate" : "Activate"}
+                </Button>
+                <Button variant="outline" size="sm" disabled={busy === p.id} onClick={() => toggleBooked(p)}>
+                  {p.booked ? "Make available" : "Mark booked"}
                 </Button>
                 <Button asChild variant="outline" size="sm"><Link to="/admin/products/$id" params={{ id: p.id }}><Pencil /> Edit</Link></Button>
                 <Button variant="destructive" size="sm" disabled={busy === p.id} onClick={() => setToDelete(p)} aria-label={`Delete ${p.name}`}><Trash2 /></Button>
