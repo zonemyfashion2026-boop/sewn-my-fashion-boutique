@@ -37,7 +37,8 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   const { data: products } = useSuspenseQuery(productsQuery);
   const { data: settings } = useSuspenseQuery(settingsQuery);
-  const featured = featuredProducts(products);
+  const featuredOnly = featuredProducts(products);
+  const featured = featuredOnly.length ? featuredOnly : products.slice(0, 8);
   const [first, ...rest] = settings.heroHeadline.split(". ");
 
   return (
@@ -54,9 +55,9 @@ function HomePage() {
           </div>
           <div className="absolute inset-0 bg-hero-fade" />
         </div>
-        <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-7xl items-end px-5 pb-14 pt-40 sm:px-6 md:min-h-[min(88vh,820px)] md:items-center md:pb-20">
+        <div className="mx-auto flex max-w-7xl items-center px-5 pb-6 pt-8 sm:px-6 md:pb-10 md:pt-14">
           <div className="max-w-xl">
-            <h1 className="animate-fade-up text-4xl leading-[1.1] text-foreground [animation-delay:120ms] sm:text-6xl">
+            <h1 className="animate-fade-up text-2xl leading-[1.15] text-foreground [animation-delay:120ms] sm:text-5xl">
               {rest.length ? (
                 <>
                   {first}.<br />
@@ -66,13 +67,13 @@ function HomePage() {
                 settings.heroHeadline
               )}
             </h1>
-            <div className="animate-fade-up mt-9 flex flex-col gap-3 [animation-delay:360ms] sm:flex-row">
-              <Button asChild variant="luxe" size="xl">
+            <div className="animate-fade-up mt-5 flex flex-row gap-3 [animation-delay:360ms]">
+              <Button asChild variant="luxe" size="sm">
                 <a href="#collections">
                   Explore Collection <ArrowRight />
                 </a>
               </Button>
-              <Button asChild variant="luxeOutline" size="xl">
+              <Button asChild variant="luxeOutline" size="sm">
                 <Link to="/products">Shop Now</Link>
               </Button>
             </div>
@@ -80,8 +81,35 @@ function HomePage() {
         </div>
       </section>
 
+      {/* Featured */}
+      <section className="mx-auto mt-6 max-w-7xl px-4 sm:px-6">
+        <SectionHeading eyebrow="Handpicked for you" title="Featured Products" subtitle="Our latest favourites, ready to wear." />
+        <div className="mt-6">
+          {featured.length ? (
+            <>
+              <ProductGrid products={featured} />
+              <div className="mt-10 text-center">
+                <Button asChild variant="luxeOutline" size="xl">
+                  <Link to="/products">View all products <ArrowRight /></Link>
+                </Button>
+              </div>
+            </>
+          ) : (
+            <EmptyState
+              title="New arrivals are on their way"
+              description="Our latest pieces are being styled and photographed. Follow us on Instagram to see them first."
+              action={
+                <Button asChild variant="luxe" size="xl">
+                  <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">See latest on Instagram</a>
+                </Button>
+              }
+            />
+          )}
+        </div>
+      </section>
+
       {/* Promise strip */}
-      <section className="border-y border-border bg-card">
+      <section className="mt-20 border-y border-border bg-card">
         <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-border px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6">
           {[
             { icon: Gem, title: "Premium Quality", text: "Hand-picked fabrics & finishes" },
@@ -127,33 +155,6 @@ function HomePage() {
               </Link>
             );
           })}
-        </div>
-      </section>
-
-      {/* Featured */}
-      <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6">
-        <SectionHeading eyebrow="Handpicked for you" title="Featured Products" subtitle="Our latest favourites, ready to wear." />
-        <div className="mt-12">
-          {featured.length ? (
-            <>
-              <ProductGrid products={featured} />
-              <div className="mt-10 text-center">
-                <Button asChild variant="luxeOutline" size="xl">
-                  <Link to="/products">View all products <ArrowRight /></Link>
-                </Button>
-              </div>
-            </>
-          ) : (
-            <EmptyState
-              title="New arrivals are on their way"
-              description="Our latest pieces are being styled and photographed. Follow us on Instagram to see them first."
-              action={
-                <Button asChild variant="luxe" size="xl">
-                  <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">See latest on Instagram</a>
-                </Button>
-              }
-            />
-          )}
         </div>
       </section>
 
