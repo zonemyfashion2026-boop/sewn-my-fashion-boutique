@@ -113,6 +113,8 @@ export interface BookingDetails {
   name?: string;
   phone: string;
   address: string;
+  pincode?: string;
+  landmark?: string;
   size?: string | null;
 }
 
@@ -136,6 +138,8 @@ export function buildBookingMessage(
   if (details.name?.trim()) lines.push(`Name: ${details.name.trim()}`);
   lines.push(`Contact number: ${details.phone.trim()}`);
   lines.push(`Delivery address: ${details.address.trim()}`);
+  if (details.landmark?.trim()) lines.push(`Landmark: ${details.landmark.trim()}`);
+  if (details.pincode?.trim()) lines.push(`PIN code: ${details.pincode.trim()}`);
   return lines.join("\n");
 }
 

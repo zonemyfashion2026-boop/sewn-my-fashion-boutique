@@ -42,10 +42,12 @@ describe("order rules", () => {
   it("Book Now message includes the customer's contact number and address", () => {
     const msg = buildBookingMessage(
       { name: "Premium Jeans", modelNumber: "JM-01", code: "JN001", price: 999 },
-      { name: "Priya", phone: "98765 43210", address: "12 Gandhi Street, Chennai 600001", size: "M" },
+      { name: "Priya", phone: "98765 43210", address: "12 Gandhi Street, Chennai", pincode: "600001", landmark: "Near Murugan Temple", size: "M" },
     );
     expect(msg).toContain("Contact number: 98765 43210");
-    expect(msg).toContain("Delivery address: 12 Gandhi Street, Chennai 600001");
+    expect(msg).toContain("Delivery address: 12 Gandhi Street, Chennai");
+    expect(msg).toContain("Landmark: Near Murugan Temple");
+    expect(msg).toContain("PIN code: 600001");
     expect(msg).toContain("Size: M");
     expect(msg).toContain("Price: ₹999");
   });

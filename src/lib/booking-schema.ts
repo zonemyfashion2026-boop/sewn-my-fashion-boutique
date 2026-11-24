@@ -18,6 +18,13 @@ export const bookingDetailsSchema = z.object({
     .trim()
     .min(10, "Please enter your full delivery address")
     .max(500, "Address is too long"),
+  pincode: z
+    .string()
+    .trim()
+    .min(1, "Please enter your PIN code")
+    .refine((v) => /^[1-9]\d{5}$/.test(v.replace(/\s/g, "")), "Please enter a valid 6-digit PIN code")
+    .transform((v) => v.replace(/\s/g, "")),
+  landmark: z.string().trim().max(120, "Landmark is too long").optional().default(""),
 });
 
 export type BookingDetailsInput = z.input<typeof bookingDetailsSchema>;
