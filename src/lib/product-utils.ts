@@ -6,7 +6,7 @@ export const STORE_REPO = { owner: "zonemyfashion2026-boop", repo: "Store-inages
 export const PRODUCTS_FILE = "data/products.json";
 export const SETTINGS_FILE = "data/settings.json";
 
-const CODE_PREFIX: Record<CategorySlug, string> = { combo: "CB", jeans: "JN", tops: "TP" };
+const CODE_PREFIX: Record<CategorySlug, string> = { kurtha: "KU", sarees: "SA", "western-wear": "WW", jewellery: "JW", footwear: "FW", kids: "KD", accessories: "AC", stationery: "ST" };
 
 /** Lower-case, URL-safe file name with the given extension, e.g. "My Top (1).PNG" → "my-top-1.webp". */
 export function cleanFileName(name: string, ext = "webp"): string {

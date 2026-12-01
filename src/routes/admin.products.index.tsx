@@ -13,6 +13,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { adminProductsQuery, totalStock } from "@/lib/catalog";
 import { loadAdminProducts } from "@/lib/admin-loader";
+import { subcategoriesFor } from "@/lib/taxonomy";
 import { CATEGORIES } from "@/lib/categories";
 import { formatINR } from "@/lib/format";
 import { deleteProduct, saveProduct, setProductBooked, updateStock } from "@/lib/store.functions";
@@ -21,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/products/")({
   loader: ({ context }) => loadAdminProducts(context.queryClient),
-  head: () => ({ meta: [{ title: "Products — Zone My Fashion Admin" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Products — Zone My Fashion Admin" }, { name: "description", content: "Manage products, categories, subsections and size-wise stock." }, { property: "og:title", content: "Products — Zone My Fashion Admin" }, { property: "og:description", content: "Manage products, categories, subsections and size-wise stock." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: ManageProducts,
 });
 
@@ -33,6 +34,8 @@ function ManageProducts() {
   const setBooked = useServerFn(setProductBooked);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<CategorySlug | "all">("all");
+  const [sub, setSub] = useState("");
+  const [size, setSize] = useState("");
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const [stockFor, setStockFor] = useState<Product | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -40,9 +43,9 @@ function ManageProducts() {
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();
     return products.filter(
-      (p) => (cat === "all" || p.category === cat) && (!term || `${p.name} ${p.code} ${p.modelName} ${p.modelNumber}`.toLowerCase().includes(term)),
+      (p) => (cat === "all" || p.category === cat) && (!sub || p.subcategory === sub) && (!size || p.sizes.some((s) => s.size === size)) && (!term || `${p.name} ${p.code} ${p.modelName} ${p.modelNumber}`.toLowerCase().includes(term)),
     );
-  }, [products, q, cat]);
+  }, [products, q, cat, sub, size]);
 
   async function refresh() {
     await Promise.all([
@@ -105,18 +108,27 @@ function ManageProducts() {
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Input placeholder="Search by name, ID or model" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" className="h-10 sm:max-w-xs" />
-        <div className="flex gap-2 overflow-x-auto">
+        <div className="flex flex-wrap gap-2">
           {(["all", ...CATEGORIES.map((c) => c.slug)] as const).map((c) => (
-            <button
+            <Button
               key={c}
               type="button"
-              onClick={() => setCat(c)}
+              variant="outline" size="sm" onClick={() => { setCat(c); setSub(""); }}
               className={cn("border px-4 py-2 text-xs uppercase tracking-[0.15em]", cat === c ? "border-primary text-primary" : "border-border text-muted-foreground")}
             >
               {c === "all" ? "All" : CATEGORIES.find((x) => x.slug === c)?.label}
-            </button>
+            </Button>
           ))}
         </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-3">
+        {subcategoriesFor(cat).length > 0 && <select aria-label="Filter subsection" value={sub} onChange={(e) => setSub(e.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground">
+          <option value="">All subsections</option>{subcategoriesFor(cat).map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
+        </select>}
+        <select aria-label="Filter size" value={size} onChange={(e) => setSize(e.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground">
+          <option value="">All sizes</option>{[...new Set(products.flatMap((p) => p.sizes.map((s) => s.size)))].sort().map((s) => <option key={s} value={s}>{s}</option>)}
+        </select>
       </div>
 
       {list.length === 0 ? (
@@ -131,7 +143,7 @@ function ManageProducts() {
                 {p.images[0] ? <img src={p.images[0]} alt="" loading="lazy" className="h-16 w-14 rounded-sm object-cover" /> : <div className="h-16 w-14 rounded-sm bg-muted" />}
                 <div className="min-w-0">
                   <p className="truncate text-sm text-foreground">{p.name}</p>
-                  <p className="text-xs text-muted-foreground">{p.code} · {CATEGORIES.find((c) => c.slug === p.category)?.label} · {formatINR(p.price)}</p>
+                  <p className="text-xs text-muted-foreground">{p.code} · {CATEGORIES.find((c) => c.slug === p.category)?.label}{p.subcategory ? ` / ${subcategoriesFor(p.category).find((s) => s.slug === p.subcategory)?.label ?? p.subcategory}` : ""} · {formatINR(p.price)}</p>
                   <p className="text-xs text-muted-foreground">{totalStock(p)} pcs · {p.active ? "Active" : "Inactive"}{p.featured ? " · Featured" : ""}</p>
                   {p.booked && (
                     <p className="mt-1 inline-block border border-warning/60 px-1.5 py-0.5 text-[0.6rem] uppercase tracking-[0.15em] text-warning">

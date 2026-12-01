@@ -6,7 +6,7 @@ const jeans: CartItem = { productId: "p1", code: "JN001", name: "Premium Jeans",
 const top: CartItem = { productId: "p2", code: "TP001", name: "Premium Top", image: null, price: 599, size: "L", modelName: "Model B", modelNumber: "", quantity: 1 };
 
 const product = (id: string, sizes: Product["sizes"], active = true): Product => ({
-  id, code: id, name: id, description: "", price: 1, category: "jeans", modelName: "", modelNumber: "", modelDetails: "", images: [], sizes, featured: false, active, createdAt: "",
+  id, code: id, name: id, description: "", price: 1, category: "western-wear", subcategory: "jeans", modelName: "", modelNumber: "", modelDetails: "", images: [], sizes, featured: false, active, createdAt: "",
 });
 
 describe("order rules", () => {

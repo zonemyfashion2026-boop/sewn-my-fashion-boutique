@@ -14,6 +14,7 @@ import {
 } from "./product-utils";
 import { DEFAULT_SETTINGS } from "./settings-defaults";
 import type { Product, SiteSettings } from "./types";
+import { normalizeProduct } from "./taxonomy";
 
 /* ---------------- shared reads (short in-memory cache per server instance) ---------------- */
 
@@ -22,7 +23,7 @@ const CACHE_MS = 10_000;
 
 async function readProducts(fresh = false): Promise<Product[]> {
   if (!fresh && productCache && Date.now() - productCache.at < CACHE_MS) return productCache.data;
-  const data = (await readJson<Product[]>(PRODUCTS_FILE)) ?? [];
+  const data = ((await readJson<Product[]>(PRODUCTS_FILE)) ?? []).map(normalizeProduct);
   productCache = { at: Date.now(), data };
   return data;
 }
@@ -71,7 +72,7 @@ export const bookProduct = createServerFn({ method: "POST" })
           }),
         `Book product ${current.code}`,
       );
-      productCache = { at: Date.now(), data: next };
+      productCache = { at: Date.now(), data: next.map(normalizeProduct) };
       return { ok: changed, alreadyBooked: !changed };
     } catch (e) {
       console.error("bookProduct failed", e);
@@ -187,7 +188,7 @@ export const saveProduct = createServerFn({ method: "POST" })
       },
       data.id ? `Update product ${data.name}` : `Add product ${data.name}`,
     );
-    productCache = { at: Date.now(), data: next };
+    productCache = { at: Date.now(), data: next.map(normalizeProduct) };
     await deleteRepoImages(removed);
     return saved as unknown as Product;
   });
@@ -205,7 +206,7 @@ export const updateStock = createServerFn({ method: "POST" })
       },
       `Update stock`,
     );
-    productCache = { at: Date.now(), data: next };
+    productCache = { at: Date.now(), data: next.map(normalizeProduct) };
     return { ok: true };
   });
 
@@ -224,7 +225,7 @@ export const setProductBooked = createServerFn({ method: "POST" })
       },
       data.booked ? "Mark product booked" : "Make product available again",
     );
-    productCache = { at: Date.now(), data: next };
+    productCache = { at: Date.now(), data: next.map(normalizeProduct) };
     return { ok: true };
   });
 
@@ -242,7 +243,7 @@ export const deleteProduct = createServerFn({ method: "POST" })
       },
       `Delete product`,
     );
-    productCache = { at: Date.now(), data: next };
+    productCache = { at: Date.now(), data: next.map(normalizeProduct) };
     await deleteRepoImages(images);
     return { ok: true };
   });

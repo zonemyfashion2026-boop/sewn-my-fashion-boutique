@@ -19,7 +19,7 @@ export const Route = createFileRoute("/admin/settings")({
     await context.queryClient.ensureQueryData(adminStatusQuery);
     await context.queryClient.ensureQueryData(settingsQuery);
   },
-  head: () => ({ meta: [{ title: "Settings — Zone My Fashion Admin" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Settings — Zone My Fashion Admin" }, { name: "description", content: "Manage Zone My Fashion website and contact settings." }, { property: "og:title", content: "Settings — Zone My Fashion Admin" }, { property: "og:description", content: "Manage Zone My Fashion website and contact settings." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: SettingsPage,
 });
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CATEGORY_SLUGS, SUBCATEGORY_SLUGS, subcategoriesFor } from "./taxonomy";
 
 export const sizeSchema = z.object({
   size: z.string().trim().min(1).max(20),
@@ -10,7 +11,8 @@ export const productInputSchema = z.object({
   name: z.string().trim().min(1, "Product name is required").max(120),
   description: z.string().trim().max(4000).default(""),
   price: z.number().positive("Price must be more than 0").max(10_000_000),
-  category: z.enum(["combo", "jeans", "tops"]),
+  category: z.enum(CATEGORY_SLUGS),
+  subcategory: z.enum(["", ...SUBCATEGORY_SLUGS]).default(""),
   modelName: z.string().trim().max(120).default(""),
   modelNumber: z.string().trim().max(60).default(""),
   modelDetails: z.string().trim().max(2000).default(""),
@@ -18,6 +20,10 @@ export const productInputSchema = z.object({
   sizes: z.array(sizeSchema).min(1, "Add at least one size").max(30),
   featured: z.boolean().default(false),
   active: z.boolean().default(true),
+}).superRefine((data, ctx) => {
+  const options = subcategoriesFor(data.category);
+  if (options.length && !options.some((s) => s.slug === data.subcategory) && !(data.category === "western-wear" && !data.subcategory)) ctx.addIssue({ code: "custom", path: ["subcategory"], message: "Choose a subsection for this category" });
+  if (!options.length && data.subcategory) ctx.addIssue({ code: "custom", path: ["subcategory"], message: "This category has no subsections" });
 });
 
 export type ProductInput = z.infer<typeof productInputSchema>;

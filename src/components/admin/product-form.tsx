@@ -10,12 +10,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { subcategoriesFor } from "@/lib/taxonomy";
 import { CATEGORIES } from "@/lib/categories";
 import { compressImage } from "@/lib/image-compress";
 import { productInputSchema } from "@/lib/product-schema";
 import { nextProductCode } from "@/lib/product-utils";
 import { saveProduct, uploadImage } from "@/lib/store.functions";
-import type { CategorySlug, Product, ProductSize } from "@/lib/types";
+import type { CategorySlug, SubcategorySlug, Product, ProductSize } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type FormImage =
@@ -38,7 +39,8 @@ export function ProductForm({ product, allProducts }: { product?: Product; allPr
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
   const [price, setPrice] = useState(product ? String(product.price) : "");
-  const [category, setCategory] = useState<CategorySlug>(product?.category ?? "jeans");
+  const [category, setCategory] = useState<CategorySlug>(product?.category ?? "kurtha");
+  const [subcategory, setSubcategory] = useState<SubcategorySlug | "">(product?.subcategory ?? "");
   const [modelName, setModelName] = useState(product?.modelName ?? "");
   const [modelNumber, setModelNumber] = useState(product?.modelNumber ?? "");
   const [modelDetails, setModelDetails] = useState(product?.modelDetails ?? "");
@@ -109,6 +111,7 @@ export function ProductForm({ product, allProducts }: { product?: Product; allPr
       description,
       price: Number(price),
       category,
+      subcategory,
       modelName,
       modelNumber,
       modelDetails,
@@ -212,7 +215,7 @@ export function ProductForm({ product, allProducts }: { product?: Product; allPr
               <select
                 id="p-category"
                 value={category}
-                onChange={(e) => setCategory(e.target.value as CategorySlug)}
+                onChange={(e) => { setCategory(e.target.value as CategorySlug); setSubcategory(""); }}
                 className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 {CATEGORIES.map((c) => (
@@ -220,6 +223,12 @@ export function ProductForm({ product, allProducts }: { product?: Product; allPr
                 ))}
               </select>
             </Field>
+            {subcategoriesFor(category).length > 0 && <Field label="Subsection" htmlFor="p-subcategory">
+              <select id="p-subcategory" value={subcategory} required onChange={(e) => setSubcategory(e.target.value as SubcategorySlug | "")} className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground">
+                <option value="">Select subsection</option>
+                {subcategoriesFor(category).map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
+              </select>
+            </Field>}
             <Field label="Product ID" htmlFor="p-code">
               <Input id="p-code" value={code} readOnly disabled />
               <p className="text-xs text-muted-foreground">{product ? "Fixed for this product." : "Generated automatically when saved."}</p>
@@ -272,7 +281,7 @@ export function ProductForm({ product, allProducts }: { product?: Product; allPr
           </ul>
           <div className="mt-3 flex gap-2">
             <Input
-              placeholder="New size, e.g. 32 or Free"
+              placeholder="Size, e.g. M, 32, 4Y or Free"
               value={newSize}
               maxLength={20}
               onChange={(e) => setNewSize(e.target.value)}
@@ -286,7 +295,7 @@ export function ProductForm({ product, allProducts }: { product?: Product; allPr
             />
             <Button type="button" variant="luxeOutline" onClick={addSize}><Plus /> Add</Button>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">Total: {sizes.reduce((s, x) => s + x.stock, 0)} pieces</p>
+          <p className="mt-3 text-xs text-muted-foreground">Use Free for items without a size, or age / shoe sizes as appropriate. Total: {sizes.reduce((s, x) => s + x.stock, 0)} pieces</p>
         </Section>
 
         <Section title="Visibility">

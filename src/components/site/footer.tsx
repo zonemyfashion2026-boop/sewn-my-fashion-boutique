@@ -16,7 +16,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
         <div>
           <BrandLockup logoUrl={settings.logoUrl} />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            Premium women's fashion — curated jeans, tops and combo sets designed to make every outfit special.
+            Curated fashion and everyday essentials for every age and occasion.
           </p>
           <div className="mt-6 flex gap-3">
             {settings.instagramUrl && (

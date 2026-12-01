@@ -32,3 +32,6 @@ use the editor.
 ## Project rules
 - Store products and settings live as JSON in the GitHub repo and are read/written through `src/lib/store.functions.ts`; Supabase is only used for auth/roles. Why: owner wanted image hosting outside Supabase.
 - Customer-visible products must pass `isAvailable` (active and not booked); the public product list filters the same way server-side. Why: booked products must never show in the shop.
+
+- Use the shared taxonomy for storefront and admin categories; normalize legacy categories on reads and cached mutations without deleting existing products or changing codes. Why: existing GitHub catalog rows remain compatible.
+- Use ProductBrowser for size-first listings and pass its selected size into cart and booking controls. Why: availability and order sizes must stay consistent.

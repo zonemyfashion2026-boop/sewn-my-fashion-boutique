@@ -4,12 +4,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { BookNowButton } from "@/components/site/book-now";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useCart } from "@/lib/cart";
 import { totalStock } from "@/lib/catalog";
 import { formatINR } from "@/lib/format";
 import type { Product } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 export function StockBadge({ stock }: { stock: number }) {
   if (stock <= 0) return <span className="text-xs font-medium uppercase tracking-wider text-destructive">Out of stock</span>;
@@ -17,9 +15,10 @@ export function StockBadge({ stock }: { stock: number }) {
   return <span className="text-xs font-medium uppercase tracking-wider text-success">In stock</span>;
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, size: selectedSize }: { product: Product; size?: string }) {
   const { addItem } = useCart();
-  const [open, setOpen] = useState(false);
+  const [localSize, setLocalSize] = useState("");
+  const size = selectedSize ?? localSize;
   const stock = totalStock(product);
   const image = product.images[0] ?? null;
 
@@ -39,7 +38,7 @@ export function ProductCard({ product }: { product: Product }) {
       },
       sizeStock,
     );
-    setOpen(false);
+
     if (qty === 0) toast.error(`Size ${size} is out of stock`);
     else toast.success(`${product.name} (${size}) added to your bag`, { description: `Quantity in bag: ${qty}` });
   }
@@ -63,58 +62,27 @@ export function ProductCard({ product }: { product: Product }) {
           <StockBadge stock={stock} />
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Available sizes">
-          {product.sizes.map((s) => (
-            <span
-              key={s.size}
-              className={cn(
-                "min-w-8 border px-1.5 py-0.5 text-center text-[0.65rem] tracking-wider",
-                s.stock > 0 ? "border-border text-foreground" : "border-border/40 text-muted-foreground line-through",
-              )}
-            >
-              {s.size}
-            </span>
-          ))}
+          {product.sizes.map((s) => <Button key={s.size} variant={size === s.size ? "luxeOutline" : "ghost"} size="sm" disabled={s.stock <= 0 || !!selectedSize} aria-pressed={size === s.size} onClick={() => setLocalSize(s.size)} className="h-8 min-w-8 px-2 text-xs">{s.size}</Button>)}
         </div>
         <div className="mt-auto grid grid-cols-1 gap-2 pt-4 sm:grid-cols-2">
           <Button asChild variant="luxeOutline" size="sm" className="h-10 min-w-0 px-2 text-[0.6rem] tracking-[0.12em] sm:tracking-[0.16em]">
             <Link to="/product/$id" params={{ id: product.id }}>View Details</Link>
           </Button>
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="luxe" size="sm" className="h-10 min-w-0 gap-1.5 px-2 text-[0.6rem] tracking-[0.12em] sm:tracking-[0.16em]" disabled={stock <= 0}>
-                <ShoppingBag className="max-[359px]:hidden" /> {stock <= 0 ? "Sold out" : "Add to Cart"}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-60 border-border bg-popover" align="end">
-              <p className="eyebrow">Choose your size</p>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {product.sizes.map((s) => (
-                  <button
-                    key={s.size}
-                    type="button"
-                    disabled={s.stock <= 0}
-                    onClick={() => add(s.size)}
-                    className="flex flex-col items-center border border-border py-2 text-sm transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    {s.size}
-                    <span className="text-[0.6rem] text-muted-foreground">{s.stock > 0 ? `${s.stock} left` : "Out"}</span>
-                  </button>
-                ))}
-              </div>
-            </PopoverContent>
-          </Popover>
-          <BookNowButton product={product} disabled={stock <= 0} className="h-10 px-2 text-[0.6rem] tracking-[0.12em] sm:col-span-2 sm:tracking-[0.16em]" />
+          <Button variant="luxe" size="sm" className="h-10 min-w-0 gap-1 px-2 text-[0.6rem] tracking-normal" disabled={!size || stock <= 0} onClick={() => add(size)}>
+            <ShoppingBag className="max-[359px]:hidden" /> {stock <= 0 ? "Sold out" : "Add to Cart"}
+          </Button>
+          <BookNowButton product={product} size={size} disabled={!size || stock <= 0} className="h-10 px-2 text-[0.6rem] tracking-[0.12em] sm:col-span-2 sm:tracking-[0.16em]" />
         </div>
       </div>
     </article>
   );
 }
 
-export function ProductGrid({ products }: { products: Product[] }) {
+export function ProductGrid({ products, size }: { products: Product[]; size?: string }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
       {products.map((p) => (
-        <ProductCard key={p.id} product={p} />
+        <ProductCard key={p.id} product={p} {...(size ? { size } : {})} />
       ))}
     </div>
   );

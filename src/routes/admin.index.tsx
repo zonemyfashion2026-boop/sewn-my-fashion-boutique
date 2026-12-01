@@ -4,12 +4,14 @@ import { AlertTriangle, Layers, PackageX, Plus, Shirt, ShoppingBag } from "lucid
 import { Button } from "@/components/ui/button";
 import { adminProductsQuery, totalStock } from "@/lib/catalog";
 import { loadAdminProducts } from "@/lib/admin-loader";
+import { CATEGORIES } from "@/lib/categories";
+import { subcategoriesFor } from "@/lib/taxonomy";
 import { stockLevel } from "@/lib/product-utils";
 import type { Product } from "@/lib/types";
 
 export const Route = createFileRoute("/admin/")({
   loader: ({ context }) => loadAdminProducts(context.queryClient),
-  head: () => ({ meta: [{ title: "Dashboard — Zone My Fashion Admin" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Zone My Fashion Admin" }, { name: "description", content: "Overview of product collections, size-wise stock and availability." }, { property: "og:title", content: "Dashboard — Zone My Fashion Admin" }, { property: "og:description", content: "Overview of product collections, size-wise stock and availability." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: Dashboard,
 });
 
@@ -21,9 +23,10 @@ function Dashboard() {
 
   const stats = [
     { label: "Total products", value: products.length, icon: ShoppingBag },
-    { label: "Combo", value: count("combo"), icon: Layers },
-    { label: "Jeans", value: count("jeans"), icon: Shirt },
-    { label: "Tops", value: count("tops"), icon: Shirt },
+    ...CATEGORIES.flatMap((c) => [
+      { label: c.label, value: count(c.slug), icon: Layers },
+      ...subcategoriesFor(c.slug).map((sub) => ({ label: `${c.label} · ${sub.label}`, value: products.filter((p) => p.category === c.slug && p.subcategory === sub.slug).length, icon: Shirt })),
+    ]),
     { label: "Low stock", value: low.length, icon: AlertTriangle, tone: "text-warning" },
     { label: "Out of stock", value: out.length, icon: PackageX, tone: "text-destructive" },
   ];

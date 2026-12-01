@@ -64,8 +64,7 @@ function ProductPage() {
   const navigate = useNavigate();
   const { addItem, items } = useCart();
   const [activeImage, setActiveImage] = useState(0);
-  const firstInStock = product?.sizes.find((s) => s.stock > 0)?.size ?? null;
-  const [size, setSize] = useState<string | null>(firstInStock);
+  const [size, setSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
 
   if (!product) return <ProductNotFound />;
@@ -98,7 +97,7 @@ function ProductPage() {
     const before = inBag;
     const now = addItem(item, sizeStock);
     if (now === before) return void toast.error(`You already have all ${sizeStock} available in size ${item.size}`);
-    toast.success(`${product!.name} (${item.size}) added to your bag`, {
+    toast.success(`${item.name} (${item.size}) added to your bag`, {
       description: now - before < item.quantity ? `Only ${sizeStock} available — your bag now has ${now}.` : `Quantity in bag: ${now}`,
     });
     setQty(1);
@@ -109,7 +108,7 @@ function ProductPage() {
     if (!item) return void toast.error("Please select a size");
     const fresh = await queryClient.fetchQuery({ ...productsQuery, staleTime: 0 });
     const issues = validateCart([item], fresh);
-    if (issues.length) return void toast.error(`${item.name} (${item.size}) ${issues[0]!.message}`);
+    if (issues.length) return void toast.error(`${item.name} (${item.size}) ${issues[0]?.message}`);
     const url = buildWhatsAppUrl(settings.whatsappNumber, buildOrderMessage([item], settings.brandName));
     if (!url) return void toast.error("WhatsApp ordering isn't set up yet. Please try again later.");
     window.open(url, "_blank", "noopener,noreferrer");
@@ -225,7 +224,7 @@ function ProductPage() {
               product={product}
               size={size}
               buttonSize="xl"
-              disabled={totalStock(product) <= 0}
+              disabled={!size || sizeStock <= 0}
               className="sm:col-span-2"
               onBooked={() => navigate({ to: "/products" })}
             />

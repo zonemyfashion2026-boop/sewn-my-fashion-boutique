@@ -1,4 +1,5 @@
-export type CategorySlug = "combo" | "jeans" | "tops";
+export type CategorySlug = "kurtha" | "sarees" | "western-wear" | "jewellery" | "footwear" | "kids" | "accessories" | "stationery";
+export type SubcategorySlug = "jeans" | "tops" | "korean-wear" | "boys" | "girls";
 
 export interface ProductSize {
   size: string;
@@ -13,6 +14,7 @@ export interface Product {
   description: string;
   price: number;
   category: CategorySlug;
+  subcategory?: SubcategorySlug | "";
   modelName: string;
   modelNumber: string;
   modelDetails: string;

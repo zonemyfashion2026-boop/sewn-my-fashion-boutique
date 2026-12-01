@@ -139,7 +139,7 @@ export function BookNowButton({
   }
 
   async function confirm() {
-    if (!confirming) return;
+    if (!confirming || !size) return;
     try {
       window.localStorage.setItem(DETAILS_KEY, JSON.stringify(confirming));
     } catch {
@@ -161,7 +161,7 @@ export function BookNowButton({
         variant="whatsapp"
         size={buttonSize}
         className={cn("w-full min-w-0", className)}
-        disabled={disabled || pending}
+        disabled={disabled || pending || !size}
         onClick={() => setOpen(true)}
       >
         <WhatsAppIcon /> Book Now

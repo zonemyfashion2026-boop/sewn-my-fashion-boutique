@@ -83,7 +83,7 @@ function CartPage() {
           <EmptyState
             icon={<ShoppingBag className="h-6 w-6" strokeWidth={1.4} />}
             title="Your bag is empty"
-            description="Discover our Combo, Jeans and Tops collections and add your favourites."
+            description="Explore our collections and add your favourites."
             action={<Button asChild variant="luxe" size="xl"><Link to="/products">Start shopping</Link></Button>}
           />
         </div>

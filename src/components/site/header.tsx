@@ -83,7 +83,7 @@ export function SiteHeader({ logoUrl }: { logoUrl: string | null }) {
                 >
                   <CategoryArt category={c} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
                   <span className="absolute inset-0 bg-card-fade" />
-                  <span className="absolute inset-x-0 bottom-2 text-center font-display text-[0.7rem] tracking-[0.15em] text-foreground">
+                  <span className="absolute inset-x-0 bottom-2 px-1 text-center font-display text-[0.7rem] tracking-normal text-foreground">
                     {c.label}
                   </span>
                 </Link>

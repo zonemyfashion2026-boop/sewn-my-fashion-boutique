@@ -4,7 +4,7 @@ import { ArrowRight, Gem, Ruler, Truck } from "lucide-react";
 import monogram from "@/assets/monogram.jpg";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/site/section-heading";
-import { ProductGrid } from "@/components/site/product-card";
+import { ProductBrowser } from "@/components/site/product-browser";
 import { EmptyState } from "@/components/site/empty-state";
 import { CategoryArt } from "@/components/site/category-art";
 import { InstagramSection } from "@/components/site/instagram-section";
@@ -23,10 +23,10 @@ export const Route = createFileRoute("/")({
       { title: "Zone My Fashion — Style That Speaks" },
       {
         name: "description",
-        content: "Premium women's fashion: exclusive Jeans, Tops and Combo collections. Pick your size and order on WhatsApp.",
+        content: "Shop fashion, jewellery, footwear, kids, accessories and stationery. Pick your size and order on WhatsApp.",
       },
       { property: "og:title", content: "Zone My Fashion — Style That Speaks" },
-      { property: "og:description", content: "Exclusive Jeans, Tops and Combo collections. Order easily on WhatsApp." },
+      { property: "og:description", content: "Eight curated collections. Find your size and order on WhatsApp." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -87,7 +87,7 @@ function HomePage() {
         <div className="mt-6">
           {featured.length ? (
             <>
-              <ProductGrid products={featured} />
+              <ProductBrowser products={products} />
               <div className="mt-10 text-center">
                 <Button asChild variant="luxeOutline" size="xl">
                   <Link to="/products">View all products <ArrowRight /></Link>
@@ -129,8 +129,8 @@ function HomePage() {
 
       {/* Categories */}
       <section id="collections" className="mx-auto mt-20 max-w-7xl scroll-mt-24 px-4 sm:px-6">
-        <SectionHeading eyebrow="Shop by category" title="Our Collections" subtitle="Three signature edits, one unmistakable style." />
-        <div className="mt-12 grid gap-4 sm:grid-cols-3 sm:gap-6">
+        <SectionHeading eyebrow="Shop by category" title="Our Collections" subtitle="Fashion and everyday favourites, all in your zone." />
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 sm:gap-6">
           {CATEGORIES.map((c, i) => {
             const count = productsIn(products, c.slug).length;
             return (
@@ -144,11 +144,11 @@ function HomePage() {
                 <CategoryArt category={c} alt={c.title} className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-card-fade" />
                 <div className="absolute inset-3 border border-primary/0 transition-colors duration-500 group-hover:border-primary/50" />
-                <div className="absolute inset-x-0 bottom-0 p-6 text-center">
+                <div className="absolute inset-x-0 bottom-0 p-3 text-center sm:p-5">
                   <p className="eyebrow">{count > 0 ? `${count} style${count === 1 ? "" : "s"}` : "Explore"}</p>
-                  <h3 className="mt-2 text-3xl tracking-[0.2em] text-foreground">{c.label.toUpperCase()}</h3>
+                  <h3 className="mt-2 text-xl tracking-normal sm:text-2xl text-foreground">{c.label.toUpperCase()}</h3>
                   <p className="mt-2 font-serif text-base italic text-foreground/75">{c.blurb}</p>
-                  <span className="mt-5 inline-flex h-11 items-center gap-2 border border-primary/70 px-6 text-[0.65rem] font-medium uppercase tracking-[0.25em] text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
+                  <span className="mt-5 inline-flex h-11 items-center gap-2 border border-primary/70 px-2 text-[0.6rem] font-medium uppercase tracking-normal text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
                     Explore Collection <ArrowRight className="h-3.5 w-3.5" />
                   </span>
                 </div>

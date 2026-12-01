@@ -8,7 +8,7 @@ import { loadAdminProducts } from "@/lib/admin-loader";
 
 export const Route = createFileRoute("/admin/products/$id")({
   loader: ({ context }) => loadAdminProducts(context.queryClient),
-  head: () => ({ meta: [{ title: "Edit Product — Zone My Fashion Admin" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Edit Product — Zone My Fashion Admin" }, { name: "description", content: "Update product details, category, subsection and size-wise stock." }, { property: "og:title", content: "Edit Product — Zone My Fashion Admin" }, { property: "og:description", content: "Update product details, category, subsection and size-wise stock." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: EditProduct,
 });
 

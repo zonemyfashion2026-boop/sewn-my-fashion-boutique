@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { getAdminProducts, getAdminStatus, getStoreProducts, getStoreSettings } from "./store.functions";
 import type { CategorySlug, Product, SiteSettings } from "./types";
+import { normalizeProduct } from "./taxonomy";
 
 /**
  * Store data access. Products and settings live as JSON files in the store's GitHub
@@ -14,7 +15,7 @@ function readCachedProducts(): Product[] | null {
   try {
     const raw = window.localStorage.getItem(PRODUCTS_CACHE_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
-    return Array.isArray(parsed) ? (parsed as Product[]) : null;
+    return Array.isArray(parsed) ? (parsed as Product[]).map(normalizeProduct) : null;
   } catch {
     return null;
   }

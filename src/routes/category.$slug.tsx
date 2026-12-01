@@ -1,9 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
-import { ProductGrid } from "@/components/site/product-card";
-import { EmptyState } from "@/components/site/empty-state";
-import { Button } from "@/components/ui/button";
+import { ProductBrowser } from "@/components/site/product-browser";
 import { CATEGORIES, getCategory } from "@/lib/categories";
 import { productsIn, productsQuery } from "@/lib/catalog";
 
@@ -34,7 +32,8 @@ export const Route = createFileRoute("/category/$slug")({
 
 function CategoryPage() {
   const { slug } = Route.useLoaderData();
-  const category = getCategory(slug)!;
+  const category = getCategory(slug);
+  if (!category) return null;
   const { data: products } = useSuspenseQuery(productsQuery);
   const list = productsIn(products, category.slug);
 
@@ -67,19 +66,7 @@ function CategoryPage() {
         </div>
       </section>
       <section className="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
-        {list.length ? (
-          <ProductGrid products={list} />
-        ) : (
-          <EmptyState
-            title={`${category.title}`}
-            description={`We're adding new ${category.label.toLowerCase()} styles. Explore our other collections in the meantime.`}
-            action={
-              <Button asChild variant="luxeOutline" size="xl">
-                <Link to="/products">Browse all products</Link>
-              </Button>
-            }
-          />
-        )}
+        <ProductBrowser key={slug} products={list} category={category.slug} />
       </section>
     </>
   );

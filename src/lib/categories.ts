@@ -1,5 +1,5 @@
-import comboImg from "@/assets/category-combo.jpg";
 import jeansImg from "@/assets/category-jeans.jpg";
+import { COLLECTIONS } from "./taxonomy";
 import type { CategorySlug } from "./types";
 
 export interface CategoryInfo {
@@ -11,31 +11,9 @@ export interface CategoryInfo {
   image: string | null;
 }
 
-/** The store has exactly three categories. */
-export const CATEGORIES: CategoryInfo[] = [
-  {
-    slug: "combo",
-    label: "Combo",
-    title: "Combo Collection",
-    blurb: "Perfectly paired sets, styled head to toe.",
-    image: comboImg,
-  },
-  {
-    slug: "jeans",
-    label: "Jeans",
-    title: "Jeans Collection",
-    blurb: "Flattering fits in rich, premium denim.",
-    image: jeansImg,
-  },
-  {
-    slug: "tops",
-    label: "Tops",
-    title: "Tops Collection",
-    blurb: "Graceful tops for every mood and moment.",
-    image: null,
-  },
-];
+export const CATEGORIES: CategoryInfo[] = COLLECTIONS.map((c) => ({ ...c, title: `${c.label} Collection`, image: c.slug === "western-wear" ? jeansImg : null }));
 
 export function getCategory(slug: string): CategoryInfo | undefined {
-  return CATEGORIES.find((c) => c.slug === slug);
+  const canonical = ["combo", "jeans", "tops"].includes(slug) ? "western-wear" : slug;
+  return CATEGORIES.find((c) => c.slug === canonical);
 }
