@@ -1,9 +1,5 @@
 # Roadmap
-- [x] Booking form: contact number, address, separate landmark and PIN code
-- [x] Confirm booking step with "can't take it back" warning before WhatsApp
-- [x] Test booking on phone and desktop
-- [ ] Fully automatic message to owner (no customer tap) — waiting on owner's answer; needs WhatsApp Business connection
-
-- [ ] Replace shop categories and add Western Wear / Kids subsections
-- [ ] Add size-first browsing and update admin category / size management
-- [ ] Verify catalog compatibility, storefront and dashboard
+- [x] Show circular collections first; move size selection inside collections
+- [x] Add requested collections, subsections, combo plans and seasonal offers to shop and dashboard
+- [x] Verify existing-product compatibility and mobile/desktop shopping and admin screens
+- [ ] Fully automatic WhatsApp messages — blocked by rejected WhatsApp Business connection and missing recipient number

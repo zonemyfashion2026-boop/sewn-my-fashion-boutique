@@ -1,4 +1,3 @@
-import jeansImg from "@/assets/category-jeans.jpg";
 import { COLLECTIONS } from "./taxonomy";
 import type { CategorySlug } from "./types";
 
@@ -11,9 +10,10 @@ export interface CategoryInfo {
   image: string | null;
 }
 
-export const CATEGORIES: CategoryInfo[] = COLLECTIONS.map((c) => ({ ...c, title: `${c.label} Collection`, image: c.slug === "western-wear" ? jeansImg : null }));
+export const CATEGORIES: CategoryInfo[] = COLLECTIONS.map((c) => ({ ...c, title: c.slug === "kids" ? c.label : `${c.label} Collection`, image: null }));
 
 export function getCategory(slug: string): CategoryInfo | undefined {
-  const canonical = ["combo", "jeans", "tops"].includes(slug) ? "western-wear" : slug;
+  const aliases: Record<string, string> = { "western-wear": "tops", kurtha: "traditional-wear", sarees: "traditional-wear", jewellery: "accessories", stationery: "accessories" };
+  const canonical = aliases[slug] ?? slug;
   return CATEGORIES.find((c) => c.slug === canonical);
 }

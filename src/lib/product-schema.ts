@@ -22,7 +22,7 @@ export const productInputSchema = z.object({
   active: z.boolean().default(true),
 }).superRefine((data, ctx) => {
   const options = subcategoriesFor(data.category);
-  if (options.length && !options.some((s) => s.slug === data.subcategory) && !(data.category === "western-wear" && !data.subcategory)) ctx.addIssue({ code: "custom", path: ["subcategory"], message: "Choose a subsection for this category" });
+  if (data.subcategory && !options.some((s) => s.slug === data.subcategory)) ctx.addIssue({ code: "custom", path: ["subcategory"], message: "Choose a subsection for this category" });
   if (!options.length && data.subcategory) ctx.addIssue({ code: "custom", path: ["subcategory"], message: "This category has no subsections" });
 });
 

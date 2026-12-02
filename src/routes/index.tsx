@@ -1,16 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, Gem, Ruler, Truck } from "lucide-react";
-import monogram from "@/assets/monogram.jpg";
+import { Gem, Ruler } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SectionHeading } from "@/components/site/section-heading";
-import { ProductBrowser } from "@/components/site/product-browser";
-import { EmptyState } from "@/components/site/empty-state";
-import { CategoryArt } from "@/components/site/category-art";
+import { CollectionNav } from "@/components/site/collection-nav";
 import { InstagramSection } from "@/components/site/instagram-section";
 import { WhatsAppIcon } from "@/components/site/icons";
-import { CATEGORIES } from "@/lib/categories";
-import { featuredProducts, productsIn, productsQuery, settingsQuery } from "@/lib/catalog";
+import { productsQuery, settingsQuery } from "@/lib/catalog";
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) =>
@@ -23,10 +18,10 @@ export const Route = createFileRoute("/")({
       { title: "Zone My Fashion — Style That Speaks" },
       {
         name: "description",
-        content: "Shop fashion, jewellery, footwear, kids, accessories and stationery. Pick your size and order on WhatsApp.",
+        content: "Shop Zone My Fashion collections: offers, combos, jeans, tops, traditional wear, footwear, accessories, kids and inner wears.",
       },
       { property: "og:title", content: "Zone My Fashion — Style That Speaks" },
-      { property: "og:description", content: "Eight curated collections. Find your size and order on WhatsApp." },
+      { property: "og:description", content: "Explore our collections, choose your size and order on WhatsApp." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -35,77 +30,15 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const { data: products } = useSuspenseQuery(productsQuery);
   const { data: settings } = useSuspenseQuery(settingsQuery);
-  const featuredOnly = featuredProducts(products);
-  const featured = featuredOnly.length ? featuredOnly : products.slice(0, 8);
-  const [first, ...rest] = settings.heroHeadline.split(". ");
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative isolate -mt-px overflow-hidden">
-        <div className="absolute inset-0 -z-10 overflow-hidden bg-background" aria-hidden>
-          <div className="absolute -left-32 top-10 h-[28rem] w-[28rem] rounded-full bg-emerald/30 blur-3xl animate-pulse" />
-          <div className="absolute -right-24 bottom-0 h-[32rem] w-[32rem] rounded-full bg-gold/20 blur-3xl animate-pulse [animation-delay:1.2s]" />
-          <div className="absolute right-[8%] top-1/2 hidden h-[26rem] w-[26rem] -translate-y-1/2 items-center justify-center md:flex">
-            <div className="absolute inset-0 rounded-full border border-gold/40 animate-[spin_40s_linear_infinite]" />
-            <div className="absolute inset-8 rounded-full border border-dashed border-gold/30 animate-[spin_60s_linear_infinite_reverse]" />
-            <img src={monogram} alt="" className="h-40 w-40 object-contain mix-blend-lighten animate-fade-up" />
-          </div>
-          <div className="absolute inset-0 bg-hero-fade" />
-        </div>
-        <div className="mx-auto flex max-w-7xl items-center px-5 pb-6 pt-8 sm:px-6 md:pb-10 md:pt-14">
-          <div className="max-w-xl">
-            <h1 className="animate-fade-up text-2xl leading-[1.15] text-foreground [animation-delay:120ms] sm:text-5xl">
-              {rest.length ? (
-                <>
-                  {first}.<br />
-                  <span className="text-gold-gradient">{rest.join(". ")}</span>
-                </>
-              ) : (
-                settings.heroHeadline
-              )}
-            </h1>
-            <div className="animate-fade-up mt-5 flex flex-row gap-3 [animation-delay:360ms]">
-              <Button asChild variant="luxe" size="sm">
-                <a href="#collections">
-                  Explore Collection <ArrowRight />
-                </a>
-              </Button>
-              <Button asChild variant="luxeOutline" size="sm">
-                <Link to="/products">Shop Now</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Featured */}
-      <section className="mx-auto mt-6 max-w-7xl px-4 sm:px-6">
-        <SectionHeading eyebrow="Handpicked for you" title="Featured Products" subtitle="Our latest favourites, ready to wear." />
-        <div className="mt-6">
-          {featured.length ? (
-            <>
-              <ProductBrowser products={products} />
-              <div className="mt-10 text-center">
-                <Button asChild variant="luxeOutline" size="xl">
-                  <Link to="/products">View all products <ArrowRight /></Link>
-                </Button>
-              </div>
-            </>
-          ) : (
-            <EmptyState
-              title="New arrivals are on their way"
-              description="Our latest pieces are being styled and photographed. Follow us on Instagram to see them first."
-              action={
-                <Button asChild variant="luxe" size="xl">
-                  <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">See latest on Instagram</a>
-                </Button>
-              }
-            />
-          )}
-        </div>
+      <section id="collections" className="mx-auto max-w-7xl px-5 pt-6 sm:px-6 sm:pt-10">
+        <h1 className="text-center text-xl text-foreground sm:text-3xl">{settings.brandName}</h1>
+        <p className="mt-2 text-center text-sm text-muted-foreground">{settings.heroHeadline}</p>
+        <div className="mt-6"><CollectionNav /></div>
+        <div className="mt-5 text-center"><Button asChild variant="luxeOutline" size="sm"><Link to="/products">Shop all collections</Link></Button></div>
       </section>
 
       {/* Promise strip */}
@@ -124,37 +57,6 @@ function HomePage() {
               </div>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* Categories */}
-      <section id="collections" className="mx-auto mt-20 max-w-7xl scroll-mt-24 px-4 sm:px-6">
-        <SectionHeading eyebrow="Shop by category" title="Our Collections" subtitle="Fashion and everyday favourites, all in your zone." />
-        <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 sm:gap-6">
-          {CATEGORIES.map((c, i) => {
-            const count = productsIn(products, c.slug).length;
-            return (
-              <Link
-                key={c.slug}
-                to="/category/$slug"
-                params={{ slug: c.slug }}
-                className="animate-fade-up group relative block aspect-[4/5] overflow-hidden rounded-sm border border-border shadow-card sm:aspect-[3/4]"
-                style={{ animationDelay: `${i * 120}ms` }}
-              >
-                <CategoryArt category={c} alt={c.title} className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-110" />
-                <div className="absolute inset-0 bg-card-fade" />
-                <div className="absolute inset-3 border border-primary/0 transition-colors duration-500 group-hover:border-primary/50" />
-                <div className="absolute inset-x-0 bottom-0 p-3 text-center sm:p-5">
-                  <p className="eyebrow">{count > 0 ? `${count} style${count === 1 ? "" : "s"}` : "Explore"}</p>
-                  <h3 className="mt-2 text-xl tracking-normal sm:text-2xl text-foreground">{c.label.toUpperCase()}</h3>
-                  <p className="mt-2 font-serif text-base italic text-foreground/75">{c.blurb}</p>
-                  <span className="mt-5 inline-flex h-11 items-center gap-2 border border-primary/70 px-2 text-[0.6rem] font-medium uppercase tracking-normal text-primary transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
-                    Explore Collection <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
         </div>
       </section>
 

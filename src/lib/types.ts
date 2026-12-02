@@ -1,5 +1,5 @@
-export type CategorySlug = "kurtha" | "sarees" | "western-wear" | "jewellery" | "footwear" | "kids" | "accessories" | "stationery";
-export type SubcategorySlug = "jeans" | "tops" | "korean-wear" | "boys" | "girls";
+export type CategorySlug = (typeof import("./taxonomy").CATEGORY_SLUGS)[number];
+export type SubcategorySlug = (typeof import("./taxonomy").SUBCATEGORY_SLUGS)[number];
 
 export interface ProductSize {
   size: string;

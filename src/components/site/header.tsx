@@ -79,11 +79,10 @@ export function SiteHeader({ logoUrl }: { logoUrl: string | null }) {
                   to="/category/$slug"
                   params={{ slug: c.slug }}
                   onClick={() => setOpen(false)}
-                  className="group relative aspect-[3/4] overflow-hidden rounded-sm border border-border"
+                  className="group flex min-w-0 flex-col items-center gap-2"
                 >
-                  <CategoryArt category={c} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                  <span className="absolute inset-0 bg-card-fade" />
-                  <span className="absolute inset-x-0 bottom-2 px-1 text-center font-display text-[0.7rem] tracking-normal text-foreground">
+                  <span className="aspect-square w-full overflow-hidden rounded-full border border-primary/60 p-1"><CategoryArt category={c} className="h-full w-full rounded-full" /></span>
+                  <span className="min-h-8 text-center text-xs tracking-normal text-foreground">
                     {c.label}
                   </span>
                 </Link>

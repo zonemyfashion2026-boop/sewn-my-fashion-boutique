@@ -34,4 +34,5 @@ use the editor.
 - Customer-visible products must pass `isAvailable` (active and not booked); the public product list filters the same way server-side. Why: booked products must never show in the shop.
 
 - Use the shared taxonomy for storefront and admin categories; normalize legacy categories on reads and cached mutations without deleting existing products or changing codes. Why: existing GitHub catalog rows remain compatible.
-- Use ProductBrowser for size-first listings and pass its selected size into cart and booking controls. Why: availability and order sizes must stay consistent.
+- Use ProductBrowser for collection-first, size-gated listings and pass its selected size into cart and booking controls. Why: availability and order sizes must stay consistent.
+- Keep bundle presets in the shared taxonomy and reuse them in shop summaries and admin forms. Why: offer contents and default prices must not drift between screens.

@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { subcategoriesFor } from "@/lib/taxonomy";
+import { BUNDLE_PLANS, subcategoriesFor } from "@/lib/taxonomy";
 import { CATEGORIES } from "@/lib/categories";
 import { compressImage } from "@/lib/image-compress";
 import { productInputSchema } from "@/lib/product-schema";
@@ -39,7 +39,7 @@ export function ProductForm({ product, allProducts }: { product?: Product; allPr
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
   const [price, setPrice] = useState(product ? String(product.price) : "");
-  const [category, setCategory] = useState<CategorySlug>(product?.category ?? "kurtha");
+  const [category, setCategory] = useState<CategorySlug>(product?.category ?? "tops");
   const [subcategory, setSubcategory] = useState<SubcategorySlug | "">(product?.subcategory ?? "");
   const [modelName, setModelName] = useState(product?.modelName ?? "");
   const [modelNumber, setModelNumber] = useState(product?.modelNumber ?? "");
@@ -224,8 +224,13 @@ export function ProductForm({ product, allProducts }: { product?: Product; allPr
               </select>
             </Field>
             {subcategoriesFor(category).length > 0 && <Field label="Subsection" htmlFor="p-subcategory">
-              <select id="p-subcategory" value={subcategory} required onChange={(e) => setSubcategory(e.target.value as SubcategorySlug | "")} className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground">
-                <option value="">Select subsection</option>
+              <select id="p-subcategory" value={subcategory} onChange={(e) => {
+                const next = e.target.value as SubcategorySlug | "";
+                setSubcategory(next);
+                const plan = BUNDLE_PLANS.find((p) => p.category === category && p.slug === next);
+                if (plan) { setPrice(String(plan.price)); setDescription(plan.contents); if (!name) setName(plan.label); }
+              }} className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground">
+                <option value="">General / uncategorized</option>
                 {subcategoriesFor(category).map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
               </select>
             </Field>}
