@@ -36,3 +36,4 @@ use the editor.
 - Use the shared taxonomy for storefront and admin categories; normalize legacy categories on reads and cached mutations without deleting existing products or changing codes. Why: existing GitHub catalog rows remain compatible.
 - Use ProductBrowser for collection-first, size-gated listings and pass its selected size into cart and booking controls. Why: availability and order sizes must stay consistent.
 - Keep bundle presets in the shared taxonomy and reuse them in shop summaries and admin forms. Why: offer contents and default prices must not drift between screens.
+- Use latestProducts for the homepage's newest additions and keep collection artwork in the shared category configuration. Why: homepage ordering must not depend on featured flags and collection imagery stays consistent across navigation.

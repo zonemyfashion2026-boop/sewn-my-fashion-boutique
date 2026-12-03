@@ -102,6 +102,11 @@ export function featuredProducts(products: Product[], limit = 8) {
   return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
 }
 
+/** Newest available additions, regardless of the admin's featured selection. */
+export function latestProducts(products: Product[], limit = 4) {
+  return [...activeProducts(products)].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+}
+
 export function totalStock(product: Product) {
   return product.sizes.reduce((s, x) => s + x.stock, 0);
 }

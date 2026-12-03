@@ -9,7 +9,7 @@ const EMBLEMS: Record<CategorySlug, LucideIcon> = { offers: Gift, combo: Layers,
 /** Collection emblem paired with the existing brand monogram. */
 export function CategoryArt({ category, className, alt = "" }: { category: CategoryInfo; className?: string; alt?: string }) {
   if (category.image) {
-    return <img src={category.image} alt={alt} loading="lazy" decoding="async" className={className} />;
+    return <img src={category.image} alt={alt} loading="lazy" decoding="async" className={cn("object-cover", className)} />;
   }
   const Icon = EMBLEMS[category.slug];
   return (

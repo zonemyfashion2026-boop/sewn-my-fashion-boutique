@@ -3,9 +3,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Gem, Ruler } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CollectionNav } from "@/components/site/collection-nav";
+import { ProductGrid } from "@/components/site/product-card";
 import { InstagramSection } from "@/components/site/instagram-section";
 import { WhatsAppIcon } from "@/components/site/icons";
-import { productsQuery, settingsQuery } from "@/lib/catalog";
+import { latestProducts, productsQuery, settingsQuery } from "@/lib/catalog";
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) =>
@@ -31,6 +32,8 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const { data: settings } = useSuspenseQuery(settingsQuery);
+  const { data: products } = useSuspenseQuery(productsQuery);
+  const latest = latestProducts(products);
 
   return (
     <>
@@ -39,6 +42,14 @@ function HomePage() {
         <p className="mt-2 text-center text-sm text-muted-foreground">{settings.heroHeadline}</p>
         <div className="mt-6"><CollectionNav /></div>
         <div className="mt-5 text-center"><Button asChild variant="luxeOutline" size="sm"><Link to="/products">Shop all collections</Link></Button></div>
+      </section>
+
+      <section aria-labelledby="latest-products-heading" className="mx-auto mt-10 max-w-7xl px-5 sm:mt-14 sm:px-6">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h2 id="latest-products-heading" className="text-xl text-foreground sm:text-2xl">Latest Products</h2>
+          <Button asChild variant="luxeOutline" size="sm"><Link to="/products">View all</Link></Button>
+        </div>
+        {latest.length ? <ProductGrid products={latest} /> : <p className="py-6 text-sm text-muted-foreground">No products are currently available.</p>}
       </section>
 
       {/* Promise strip */}
