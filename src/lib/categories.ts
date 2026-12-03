@@ -1,14 +1,14 @@
 import { COLLECTIONS } from "./taxonomy";
 import type { CategorySlug } from "./types";
-import offers from "@/assets/collection-offers.webp.asset.json";
-import combo from "@/assets/collection-combo.webp.asset.json";
-import jeans from "@/assets/collection-jeans.webp.asset.json";
-import tops from "@/assets/collection-tops.webp.asset.json";
-import traditional from "@/assets/collection-traditional-wear.webp.asset.json";
-import footwear from "@/assets/collection-footwear.webp.asset.json";
-import accessories from "@/assets/collection-accessories.webp.asset.json";
-import kids from "@/assets/collection-kids.webp.asset.json";
-import innerWear from "@/assets/collection-inner-wear.webp.asset.json";
+import offers from "@/assets/collection-offers.jpg";
+import combo from "@/assets/collection-combo.jpg";
+import jeans from "@/assets/collection-jeans.jpg";
+import tops from "@/assets/collection-tops.jpg";
+import traditional from "@/assets/collection-traditional-wear.jpg";
+import footwear from "@/assets/collection-footwear.jpg";
+import accessories from "@/assets/collection-accessories.jpg";
+import kids from "@/assets/collection-kids.jpg";
+import innerWear from "@/assets/collection-inner-wear.jpg";
 
 export interface CategoryInfo {
   slug: CategorySlug;
@@ -20,9 +20,9 @@ export interface CategoryInfo {
 }
 
 const COLLECTION_IMAGES: Record<CategorySlug, string> = {
-  offers: offers.url, combo: combo.url, jeans: jeans.url, tops: tops.url,
-  "traditional-wear": traditional.url, footwear: footwear.url, accessories: accessories.url,
-  kids: kids.url, "inner-wear": innerWear.url,
+  offers, combo, jeans, tops,
+  "traditional-wear": traditional, footwear, accessories,
+  kids, "inner-wear": innerWear,
 };
 
 export const CATEGORIES: CategoryInfo[] = COLLECTIONS.map((c) => ({ ...c, title: c.slug === "kids" ? c.label : `${c.label} Collection`, image: COLLECTION_IMAGES[c.slug] }));
